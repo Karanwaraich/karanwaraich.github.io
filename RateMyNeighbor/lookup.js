@@ -3,7 +3,15 @@ const clean=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'')
 function street(s){
  return clean(s.toLowerCase().replace(/\b[a-z]+\b/g,w=>short[w]||w))
 }
-let digit,addresses,postal
+export const {directory,villages,profiles,lakes}=await fetch('./directory.json').then(r=>r.json())
+const cache=new Map()
+function cached(key){
+ if(!cache.has(key)){
+  if(cache.size>=6)cache.delete(cache.keys().next().value)
+  cache.set(key,load(key).catch(e=>{cache.delete(key);throw e}))
+ }
+ return cache.get(key)
+}
 async function load(key){
  const r=await fetch('./geo/'+key+'.bin')
  if(!r.ok)throw Error('Could not load addresses')
@@ -12,9 +20,8 @@ async function load(key){
 async function lookup(raw,names){
  const q=raw.trim().replace(/^(?:(?:apt|unit|suite)\.?\s*|#)\w+[,\s-]+/i,'').replace(/^\d+\s*-\s*(?=\d)/,'')
  const code=clean(q).toUpperCase()
- if(/^M\d[A-Z]?(?:\d[A-Z]?\d?)?$/.test(code)){
-  postal??=load('postal').catch(e=>{postal=null;throw e})
-  const index=await postal
+ if(/^[ML]\d[A-Z]?(?:\d[A-Z]?\d?)?$/.test(code)){
+  const index=await cached(code.startsWith('L')?'codes':'postal')
   const results=[]
   for(const key in index){
    if(!key.startsWith(code))continue
@@ -26,26 +33,31 @@ async function lookup(raw,names){
  }
  const number=q.match(/^\d+/)?.[0]
  if(number){
-  const key=number[0]
-  if(key!==digit){
-   digit=key
-   addresses=load(key).then(rows=>{
-    const index=new Map()
-    for(const [label,info,y,x] of rows){
-     const num=label.match(/^\d+/)[0]
-     if(!index.has(num))index.set(num,[])
-     index.get(num).push({label,info,y,x,type:'home',value:street(label)})
-    }
-    return index
-   }).catch(e=>{if(digit===key)digit=null;throw e})
+  const muni=[...Object.keys(directory),'Toronto','Etobicoke','Scarborough','North York','East York'].sort((a,b)=>b.length-a.length)
+  const input=q.replace(/\s+(unit\b|apt\b|suite\b|#).*$/i,'').replace(/[,\s]+(?:canada|ontario|on\b|[LM]\d[A-Z]\s?\d[A-Z]\d).*$/i,'').trim()
+  const city=muni.find(n=>input.toLowerCase().endsWith(' '+n.toLowerCase())||input.toLowerCase().endsWith(','+n.toLowerCase()))
+  const term=street((city?input.slice(0,-city.length):input).split(',')[0])
+  const jobs=[]
+  if(!city||!directory[city])jobs.push(cached(number[0]))
+  if(!city||directory[city])jobs.push(cached('addr'+Number(number)%64))
+  const matches=[]
+  for(const rows of await Promise.all(jobs)){
+   for(const [label,info,y,x] of rows){
+    if(!label.startsWith(number)||/\d/.test(label[number.length]||''))continue
+    if(city&&city!=='Toronto'&&info!==city)continue
+    const value=street(label)
+    if(value.startsWith(term))matches.push({label,info,y,x,type:'home',exact:value===term})
+   }
   }
-  const term=street(q.split(',')[0].replace(/\s+(?:apt\.?|unit|suite|#|toronto|etobicoke|scarborough|north york|east york|ontario|on\b|canada|M\d[A-Z]\s?\d[A-Z]\d).*$/i,''))
-  const matches=(await addresses).get(number)||[]
-  return matches.filter(r=>r.value.startsWith(term)).map(r=>({...r,exact:r.value===term})).sort((a,b)=>b.exact-a.exact).slice(0,12)
+  return matches.sort((a,b)=>b.exact-a.exact||a.label.localeCompare(b.label)).slice(0,12)
  }
  const term=clean(q)
- return names.map(label=>({label,info:'Neighbourhood',type:'area',exact:clean(label)===term||clean('the '+label)===term}))
-  .filter(r=>r.exact||clean(r.label).includes(term)).sort((a,b)=>b.exact-a.exact).slice(0,12)
+ const rows=names.map(label=>({label,info:directory[label]||'Toronto',type:'area',exact:clean(label)===term||clean('the '+label)===term}))
+ for(const [label,info,y,x] of villages){
+  if(clean(label).includes(term)||clean(label+info)===term)rows.push({label,info,y,x,type:'community',exact:clean(label)===term||clean(label+info)===term})
+ }
+ if('toronto'.startsWith(term))rows.push({label:'Toronto',info:'City map',type:'city',exact:term==='toronto'})
+ return rows.filter(r=>r.exact||clean(r.label).includes(term)).sort((a,b)=>b.exact-a.exact||Number(b.type==='area')-Number(a.type==='area')).slice(0,12)
 }
 export function bindSearch(form,list,names,pick){
  const input=form.querySelector('input')
@@ -60,13 +72,13 @@ export function bindSearch(form,list,names,pick){
   const raw=input.value.trim()
   if(!raw)return hide()
   list.hidden=false
-  list.textContent='Searching Toronto…'
+  list.textContent='Searching the GTA…'
   try{
    const rows=await lookup(raw,names)
    if(id!==seq)return
    function go(row){hide();pick(row)}
    if(submit&&rows.length&&(rows.length===1||rows[0].exact&&!rows[1].exact))return go(rows[0])
-   list.textContent=rows.length?'':/^m\d/i.test(raw)?'Postal code unavailable. Try a Toronto street address.':'No match. Try a house number and street, e.g. 100 Queen St W.'
+   list.textContent=rows.length?'':/^[ml]\d/i.test(raw)?'Postal code unavailable. Try a GTA street address.':'No match. Try a house number and street, e.g. 100 Queen St W.'
    for(const row of rows){
     const b=document.createElement('button')
     b.type='button'

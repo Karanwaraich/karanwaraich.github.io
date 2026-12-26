@@ -17,7 +17,7 @@ export function attachNotes(map,areaAt){
  function arm(on){
   placing=on
   toggle.textContent=on?'Cancel pin':'＋ Add a note'
-  status.textContent=on?'Tap any Toronto spot':''
+  status.textContent=on?'Tap any GTA spot':''
   map.getContainer().classList.toggle('placing',on)
  }
  toggle.onclick=()=>{map.closePopup();arm(!placing)}
@@ -79,7 +79,7 @@ export function attachNotes(map,areaAt){
  function write(point){
   const {lat,lng}=point
   const area=areaAt([lat,lng])
-  if(!area){status.textContent='Choose a spot inside Toronto';return}
+  if(!area){status.textContent='Choose a spot inside the GTA';return}
   arm(false)
   const form=document.createElement('form')
   form.className='noteCard'

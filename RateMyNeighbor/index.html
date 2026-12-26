@@ -2,26 +2,28 @@
 <html lang="en-CA">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RateMyNeighbor | Toronto neighbourhood reviews</title>
+<title>RateMyNeighbor | Greater Toronto Area neighbourhood reviews</title>
 <link rel="stylesheet" href="./geo/leaflet.css">
 <script src="./geo/leaflet.js" defer></script>
 <link rel="stylesheet" href="./Style.css">
 <header><a href="./" class="brand"><svg width="35" height="40" viewBox="0 0 36 40"><path fill="#146753" d="M18 40Q1 26 1 17a17 17 0 1 1 34 0Q35 26 18 40"/><path fill="#dcfc90" d="M8 16l10-9 10 9v9h-7v-7h-6v7H8Z"/></svg>RateMyNeighbor</a>
-<nav><a href="#browse">Explore</a><a href="#map">Map</a><a href="#compare">Compare</a><a id="moderate" href="#queue" hidden>Reports</a><button id="account">Review portal</button></nav></header>
+<nav><a href="#browse">Explore</a><a href="#map">Map</a><a href="#compare">Compare</a><a id="moderate" href="#queue" hidden>Reports</a><button id="account">Sign in</button></nav></header>
+<dialog id="login"><h2>Sign in to review</h2><p>Use your Gmail account by choosing <strong>Continue with Google</strong> on the ChatGPT sign-in screen. You can also use an existing ChatGPT account.</p><a class="google" target="_top" id="continue">Continue to ChatGPT →</a><button id="cancelLogin">Cancel</button></dialog>
 <main>
 <section id="home">
 <div class="hero">
-<b>TORONTO, ON</b>
+<b>GREATER TORONTO AREA</b>
 <h1>What’s it like<br>to live here?</h1>
 <p>Get the local perspective before you move.</p>
 <form id="search"><input type="search" aria-label="Home address, postal code or neighbourhood" placeholder="Home address, postal code or neighbourhood" autocomplete="off" required><button aria-label="Search"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l7 7"/></svg></button>
 <div id="matches" hidden></div></form>
 </div>
-<div class="row"><h2>Explore neighbourhoods</h2><button id="more">View all 158 &#8594;</button></div>
+<div class="row"><h2>Explore the GTA</h2><button id="more">View all 184 &#8594;</button></div>
+<div class="regions" aria-label="Browse by region"><button>Toronto</button><button>Durham</button><button>Halton</button><button>Peel</button><button>York</button></div>
 <div id="cards"></div>
 </section>
 <section id="detail" hidden></section>
 </main>
-<footer>Contains information licensed under the <a href="https://open.toronto.ca/open-data-licence/">Open Government Licence – Toronto</a>.</footer>
+<footer>Regional map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Boundaries and addresses adapted from Statistics Canada. Contains information licensed under the <a href="https://open.toronto.ca/open-data-licence/">Open Government Licence – Toronto</a>.</footer>
 <script type="module" src="./app.js"></script>
 </html>

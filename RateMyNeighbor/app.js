@@ -1,9 +1,10 @@
-import {bindSearch} from './lookup.js'
+import {bindSearch,directory,profiles} from './lookup.js'
 import {explore} from './explore.js'
 let dispose, pending=''
 const $ = s=>document.querySelector(s)
 const areas=await fetch('./areas.json').then(r=>r.json())
-const names=Object.keys(areas)
+Object.assign(areas,profiles)
+const names=Object.keys(areas).sort()
 const featured=['Annex','The Beaches','Trinity-Bellwoods','High Park North','Kensington-Chinatown','South Riverdale']
 const metrics=['Overall','Walkability','Public transit','Parks & green space','Safety','Affordability']
 const link=name=>'#area/'+encodeURIComponent(name)
@@ -13,11 +14,15 @@ function card(name){
  if(i<0)return `<a href="${link(name)}">${silhouette(name)}${name}<i>→</i></a>`
  return `<a class="scene" href="${link(name)}"><span class="picture" style="--x:${i%2*100}%;--y:${[3,50,97][Math.floor(i/2)]}%"></span><span class="caption">${name}<i>→</i></span></a>`
 }
-function cards(all){
-  $('#cards').innerHTML=(all?names:featured).map(card).join('')
-  $('#more').textContent=all?'Show fewer ↑':'View all 158 →'
+function cards(all,region=''){
+ const subset=names.filter(n=>!region||(directory[n]||'Toronto')===region)
+ $('#cards').innerHTML=(all?subset:featured).map(card).join('')
+ $('#more').textContent=all?'Featured ↑':'View all '+names.length+' →'
+ $('#more').dataset.all=String(all)
+ for(const b of document.querySelectorAll('.regions button'))b.setAttribute('aria-pressed',String(region===b.textContent))
 }
-$('#more').onclick=()=>cards($('#cards').children.length===6)
+$('#more').onclick=()=>cards($('#more').dataset.all!=='true')
+for(const b of document.querySelectorAll('.regions button'))b.onclick=()=>cards(true,b.textContent)
 const input=$('#search input'), list=$('#matches')
 const closeSearch=bindSearch($('#search'),list,names,row=>{
  if(row.type==='area')location.hash=link(row.label)
@@ -32,7 +37,10 @@ const portal='https://ratemyneighbor-toronto.swoonydonkey32.chatgpt.site/'
 function openPortal(){
  location.href=portal+(names.some(n=>link(n)===location.hash)?location.hash:'')
 }
-$('#account').onclick=openPortal
+const login=$('#login')
+$('#cancelLogin').onclick=()=>login.close()
+$('#continue').href=portal+'#login'
+$('#account').onclick=()=>login.showModal()
 async function reviews(name){
  const response=await fetch(portal+'reviews?area='+encodeURIComponent(name),{credentials:'omit',referrerPolicy:'no-referrer'})
  if(!response.ok)throw Error('Reviews unavailable')
@@ -44,7 +52,7 @@ function average(rows,i){
 }
 const note='<p>Community ratings out of 5. Safety and affordability reflect personal impressions. A dash means no ratings yet.</p>'
 async function toolsPage(page,id){
- detail.innerHTML='<a href="./">← Search Toronto</a><h1></h1><div id="panel"></div>'
+ detail.innerHTML='<a href="./">← Search the GTA</a><h1></h1><div id="panel"></div>'
  const panel=$('#panel')
  const title=$('#detail h1')
  try{
@@ -102,7 +110,7 @@ async function route(){
   }
   sessionStorage.area=name
 
-  detail.innerHTML=`<a href="./">← Search Toronto</a><h1>${name}</h1><a id="local" href="#map">Explore on map →</a> · <a href="#compare">Compare with another neighbourhood →</a>${note}<div id="reviews">Loading reviews…</div>`
+  detail.innerHTML=`<a href="./">← Search the GTA</a><p>${directory[name]||'Toronto'} · Ontario</p><h1>${name}</h1><a id="local" href="#map">Explore on map →</a> · <a href="#compare">Compare with another neighbourhood →</a>${note}<div id="reviews">Loading reviews…</div>`
   try{
     $('#local').onclick=()=>pending=name
     const rows=await reviews(name)

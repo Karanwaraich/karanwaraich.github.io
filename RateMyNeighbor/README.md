@@ -1,6 +1,24 @@
 # Community map notes
 
-Select **Add a note** on the map, choose a point inside Toronto and enter up to 400 characters. Pins are public. Avoid names, exact home addresses and personal information. Yellow pins show notes in the visible map area. The map requests the latest 200 matches after navigation and refreshes every 45 seconds while visible. Zoom in to narrow the results.
+## Greater Toronto Area coverage
+
+[Open RateMyNeighbor](https://karanwaraich.github.io/RateMyNeighbor/). Use the Toronto, Peel, York, Durham and Halton filters to browse all 25 municipalities. Toronto retains 158 official neighbourhood profiles. The other 24 municipalities and two First Nations census subdivisions have their own profiles. Named community markers such as Unionville open local maps. Reviews and comparisons there use the containing municipality or census subdivision. Regional boundaries are generalized and are unsuitable for legal or property decisions.
+
+Search a civic address with the municipality to distinguish duplicate street names. The regional index adds 978,693 address records and 66,989 postal codes from the National Address Register. Postal markers are approximate. Coverage varies and some addresses are missing, particularly on Georgina Island. No individual civic records were available for the Chippewas of Georgina Island First Nation census subdivision in the selected extract.
+
+Regional data adds 1,274 school locations, 610 grocery listings, 2,091 named park locations, 469 recreation or library locations, 9,620 bus stops and 44 rail stations. OpenStreetMap coverage varies. Regional stops do not include complete route paths or live arrivals. Use the agency links for current service. Toronto continues to use municipal data and TTC schedule shapes.
+
+## Signing in with Gmail
+
+Select **Sign in**, continue to ChatGPT and select **Continue with Google** on the provider screen. Authentication happens through ChatGPT. This does not authorize access to Gmail messages. GitHub Pages serves the public frontend. Signed-in reviews are managed in the hosted portal. Notes and votes are still linked to the browser and origin, independently of sign-in.
+
+## Regional sources
+
+- Boundaries adapted from Statistics Canada Census Subdivisions 2021 via [Esri Canada](https://services.arcgis.com/wjcPoefzjpzCgffS/arcgis/rest/services/CensusSubdivision/FeatureServer/0). Address and postal data adapted from Statistics Canada [National Address Register](https://www150.statcan.gc.ca/n1/pub/46-26-0002/462600022022001-eng.htm), December 2026. [Statistics Canada Open Licence](https://www.statcan.gc.ca/en/terms-conditions/open-licence). No endorsement is implied.
+- Regional street, building, community and place data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Geofabrik Ontario](https://download.geofabrik.de/north-america/canada/ontario.html), December 25, 2026. OpenStreetMap-derived database layers are available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) in the public [geo directory](https://github.com/Karanwaraich/karanwaraich.github.io/tree/main/RateMyNeighbor/geo) as gzip-compressed region, street and block files. Overview lakes use Natural Earth.
+
+
+Select **Add a note** on the map, choose a point inside the GTA and enter up to 400 characters. Pins are public. Avoid names, exact home addresses and personal information. Yellow pins show notes in the visible map area. The map requests the latest 200 matches after navigation and refreshes every 45 seconds while visible. Zoom in to narrow the results.
 
 Each browser stores a random key in local storage on the current site. The database stores a hash of the key. You can delete your own notes from the same browser and origin. Clearing site data or switching domains loses that ability. There is no account requirement for notes. Browser identifiers cannot enforce one vote per person.
 
@@ -8,9 +26,9 @@ Thumbs up and thumbs down are mutually exclusive. Tap the selected vote again to
 
 The notes service accepts the visible map bounds, browser key and requested action. Adding a note sends its public coordinates, neighbourhood and text. Address queries are processed locally. Clicking a REALTOR.ca link shares the address and coordinates with REALTOR.ca for a nearby listings search. The map does not supply verified sale history, appraisals or a guarantee of a listing.
 
-## Explore Toronto
+## Explore the GTA
 
-[Open RateMyNeighbor](https://karanwaraich.github.io/RateMyNeighbor/). The six illustrated scenes are artistic interpretations of the featured neighbourhoods. Search a Toronto street address for building outlines and amenities within one kilometre. Postal-code centres are approximate. Distances are straight-line estimates. Select a neighbourhood to read reviews or compare ratings. Review submission and reporting open the hosted review portal.
+[Open RateMyNeighbor](https://karanwaraich.github.io/RateMyNeighbor/). The six illustrated scenes are artistic interpretations of the featured neighbourhoods. Search a GTA street address for building outlines and amenities within one kilometre. Postal-code centres are approximate. Distances are straight-line estimates. Select a neighbourhood to read reviews or compare ratings. Review submission and reporting open the hosted review portal.
 
 ## Data and deployment
 

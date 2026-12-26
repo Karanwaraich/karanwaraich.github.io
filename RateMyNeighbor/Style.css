@@ -150,3 +150,10 @@ nav button{padding:10px}
 .noteCard button[aria-pressed=true],form.noteCard button{background:#126650;color:white}
 .noteCard button:disabled{opacity:.75;cursor:default}
 #near .property{display:block;margin:12px 0;padding:12px;background:#edf4ef;color:#135543;border-radius:12px;font-size:14px;font-weight:bold}
+.regions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.regions button{color:#155344;background:#e5eee8;padding:10px 18px;font-size:15px}
+.regions [aria-pressed=true]{background:#146753;color:white}
+.google{display:block;text-align:center;border:1px solid #a5b9ad;border-radius:24px;padding:12px;font-weight:bold}
+dialog hr{margin:20px 0;border:0;border-top:1px solid #d9e5de}
+@media(max-width:600px){.regions button{padding:8px 11px;font-size:14px}}
+#cancelLogin{display:block;margin:12px auto 0;background:transparent;color:#146753}

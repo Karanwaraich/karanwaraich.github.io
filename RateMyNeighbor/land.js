@@ -1,6 +1,7 @@
 // Decode one local building tile at a time, retaining only the visible blocks.
 async function readTile(name){
- const [i,j]=name.slice(1).split('-').map(Number)
+ const outer=name.startsWith('block'),scale=outer?80000:40000
+ const [i,j]=name.slice(outer?5:1).split('-').map(Number)
  const response=await fetch('./geo/'+name+'.bin')
  if(!response.ok)throw Error('Building layer unavailable')
  const view=new DataView(await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),rings=[]
@@ -10,7 +11,7 @@ async function readTile(name){
   pos+=2
   const ring=[]
   for(let n=0;n<count;n++,pos+=8){
-   ring.push([43+(j*40000+view.getInt32(pos+4,true))/1e6,-80+(i*40000+view.getInt32(pos,true))/1e6])
+   ring.push([43+(j*scale+view.getInt32(pos+4,true))/1e6,(outer?-81:-80)+(i*scale+view.getInt32(pos,true))/1e6])
   }
   rings.push(ring)
  }
@@ -37,8 +38,9 @@ export function landscape(map,greens,water,tiles,failed){
   if(map.getZoom()<15.5)return
   const box=map.getBounds().pad(.25)
   const keys=tiles.filter(key=>{
-   const [i,j]=key.slice(1).split('-').map(Number)
-   return box.intersects([[43+j*.04,-80+i*.04],[43+(j+1)*.04,-80+(i+1)*.04]])
+   const outer=key.startsWith('block'),d=outer?.08:.04,west=outer?-81:-80
+   const [i,j]=key.slice(outer?5:1).split('-').map(Number)
+   return box.intersects([[43+j*d,west+i*d],[43+(j+1)*d,west+(i+1)*d]])
   })
   for(const key of cache.keys())if(!keys.includes(key))cache.delete(key)
   try{
