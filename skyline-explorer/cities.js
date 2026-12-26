@@ -3,10 +3,10 @@
 const params=new URLSearchParams(location.search)
 const cities={
  'new-york':{
-  name:'New York City',focus:515,shore:309,place:'Domino Park',water:'East River',
-  file:'View_from_Domino_Park_028.jpg',by:'Kidfly182',date:'June 15, 2026',license:'by',
-  view:'Look across the East River from Williamsburg toward Midtown Manhattan.',
-  base:'M0 257H8V246H39V242H47V223H63V228H69V215H84V229H101V254H118V263H129V267H151V261H161V257H171V245H181V232H193V217H201L204 203L207 217H210V230H219V240H226V251H234V238H249V244H255V228H264V221H287V226H296V235H303L307 234L313 222L319 234H325V251H328V245H335V241H338L341 230H345L348 241H351V252H358V246H365V237H373V219H383V225H387V250H389V252H395V238L415 236V187H420L422 173L426 168L428.7 125L430 150L432 167L439 172L441 182H444V234H450V183H458V233H478V230H494V226H506V177H514L516 251H534L535 174H544L545 230H559V250H567V246H582V245H595V231H609V226H616V233H621V253H628V231H639V221H646V218H650V235H654V246H673V234H690V219H709V217H728V213H741V222H748V226H756V205L785 202V197H787V207H792V220H796V205L800 195L803 182L809 202V218H812V240H833V224H840V217H865V216H873V221H880V230H890V237H898V242H904V230H934V233H947V233H954V250H968V240H978V255H990V265H1003V277H1017V264H1021V252H1028V242H1035V220H1067V236H1083V245H1101V252H1104V244H1127V240H1147V239H1161V235H1171V263H1178V238H1182V233H1187V250H1197V244H1215V240H1223V229H1229V242H1235V249H1242V242H1250V323H0Z'
+  name:'New York City',focus:1015,shore:390,place:'Greenpoint',water:'East River',
+  file:'Midtown_Manhattan_Skyline_2026_054.jpg',by:'Kidfly182',date:'February 13, 2026',license:'by',
+  view:'Look across the East River from Greenpoint toward Midtown Manhattan.',
+  base:'M0 306H9V310H21V245H36V244H62V249H70V242H78V251H93V265H165V259H246V274H251V299H260V286H280V274H291V258H317V307H341V333H444V301H452V297H460V288H471V307H478V230H493V239H514V259H535V247H552V259H562V287H568V295H575V306H583V298H589V254H596V265H603V342H623V369H657V259H669V246H687V268H704V327H739V362H782V335H798V307H842V260H855V235H886V230H906V304H966V302H984V259H1028V247H1047V239H1068V246H1097V278H1119V284H1139V256H1158V224H1181V212L1203 209H1228V272H1230V240H1250V403H0Z'
  },
  chicago:{
   name:'Chicago',focus:980,shore:393,place:'Adler Planetarium',water:'Lake Michigan',
@@ -30,36 +30,29 @@ function building(name,year,path,page,detail='',milestone='Completed'){
 if(city)landmarks.length=0
 if(cityId==='new-york'){
  const b=building
- // Midtown and Hudson Yards, behind the East Side apartment complexes.
- b('15 Hudson Yards',2019,[95,212,110,255],'15_Hudson_Yards','Residential tower overlooking the High Line.')
- b('30 Hudson Yards',2019,'M110 257V212H114V197L120 184L133 197L137 265H119V255Z','30_Hudson_Yards','Home to the Edge observation deck.','Opened')
- b('Two Manhattan West',2024,'M137 267V213L155 211V262H151V267Z','Two_Manhattan_West')
- b('One Manhattan West',2019,'M168 260V204L184 205V218H190V234H181V245H171V260Z','One_Manhattan_West')
- b('Madison Square Park Tower',2017,'M156 261V190L161 186L168 190L172 245H171V257H164V263Z','Madison_Square_Park_Tower','Condominiums at 45 East 22nd Street.')
- b('Metropolitan Life Insurance Company Tower',1909,'M193 278V217H201L204 203L207 217H210V230H216V278Z','Metropolitan_Life_Insurance_Company_Tower','The clock tower on Madison Square.')
- b('One Penn Plaza',1972,'M264 232V221H287V226H296V254H289V232Z','One_Penn_Plaza')
- b('262 Fifth Avenue',2026,'M310 228V192L317 188L319 234L314 222Z',null,'Residential tower in NoMad.')
- b('New York Life Building',1928,'M303 256V235H307L313 222L320 235H325V256Z','New_York_Life_Building','The gilded pyramid on Madison Avenue.')
- b('277 Fifth Avenue',2019,[350,216,363,256],'277_Fifth_Avenue','Residential tower by Rafael Viñoly.')
- b('Madison House',2021,'M388 253V199L395 196L403 199L405 237L395 239V253Z',null,'Condominiums at 15 East 30th Street.')
- b('Empire State Building',1931,'M415 236V187H420L422 173L426 168L428.7 125L430 150L432 167L439 172L441 182H444V235Z','Empire_State_Building','Completed April 11, 1931. Opened May 1.')
- b('Bank of America Tower',2009,'M559 252V215L566 207L568 189L569 207L576 201L578 226H581V252Z','Bank_of_America_Tower_(Manhattan)','One Bryant Park.')
- b('520 Fifth Avenue',2026,'M658 246V209H660V198H664V187H668L671 246Z','520_Fifth_Avenue','Mixed-use tower near Bryant Park.')
- b('One Vanderbilt',2020,'M700 217L702 178H706V163H710V152L714 150L716 138L718 169H722L725 217Z','One_Vanderbilt','Opened September 14 beside Grand Central Terminal.','Opened')
- b('Central Park Tower',2020,'M748 225V165L752 163L758 165V204H756V226Z','Central_Park_Tower','Residential tower on West 57th Street.')
- b('MetLife Building',1963,'M756 222V205L785 202V197H787V207H792V225Z','MetLife_Building','Originally the Pan Am Building.')
- b('270 Park Avenue',2025,'M799 199V179H802V159H805V145H818V159H822V169H825L826 205H829V231H833V240H812V217H809V202L803 182Z','270_Park_Avenue_(2021–present)','JPMorgan Chase headquarters. Completed August 25.')
- b('Chrysler Building',1930,'M796 225V205L800 195L803 182L809 202V218H812V226Z','Chrysler_Building','The stainless steel crown rises above Lexington Avenue.')
- b('The Centrale',2019,[934,204,942,231],'The_Centrale','Condominiums on East 50th Street.')
- b('432 Park Avenue',2015,[947,157,960,233],'432_Park_Avenue','Residential tower. Completed December 23.')
- b('Citigroup Center',1977,'M978 224V209H981L989 197L1004 196L1006 226H996V232H988V264H979V254Z','Citigroup_Center','601 Lexington Avenue, with a sloping roof.')
- b('Trump World Tower',2001,'M1054 220V211H1059V185H1077V226H1082V278H1067V220Z','Trump_World_Tower','Residential tower at United Nations Plaza.')
- b('252 East 57th Street',2016,[1121,215,1135,246],'252_East_57th_Street','Residential tower at Second Avenue.','Opened')
- b('United Nations Secretariat',1951,[1035,220,1067,286],'United_Nations_Secretariat_Building','Completed in June 1951.')
- b('American Copper Buildings',2017,'M978 257L978 219H996V229L998 225H1023V282H1017V277H1003V265H990V257Z','American_Copper_Buildings','Two residential towers joined by a skybridge.')
- b('Waterside Plaza',1974,'M655 264V235H673V229H688V265H691V226H709V239H743V295H750V226H766V229H785V240H792V296H747V279H704V268H655Z','Waterside_Plaza','Four apartment towers on the East River. The first opened in 1973.')
- b('East River Generating Station',1926,'M395 259V239L450 234V183H458V234L506 231V177H514L516 251H534L535 174H544L545 230H559V253H581V259H612V297H517V278H484V264H424V259Z','East_River_Generating_Station','Con Edison’s waterfront power plant.','Commissioned')
- b('Stuyvesant Town–Peter Cooper Village',1947,'M7 306V251L118 255V282H198V289H218V258H298V277H309V257H365V259H391V251H423V257H435V282H471V304H7Z','Stuyvesant_Town–Peter_Cooper_Village','The first residents moved into Stuyvesant Town in 1947.','First occupied')
+ // Greenpoint looking northwest across the East River.
+ b('262 Fifth Avenue',2026,[49,187,58,245],null,'Residential tower in NoMad.')
+ b('277 Fifth Avenue',2019,[99,231,117,265],'277_Fifth_Avenue')
+ b('Madison House',2021,'M134 259V217H136V200L146 194L162 199L164 259Z',null,'Condominiums on East 30th Street.')
+ b('Two Manhattan West',2024,[216,247,236,259],'Two_Manhattan_West')
+ b('30 Hudson Yards',2019,'M255 287V249H258V233H261V212L279 223V265H270V286Z','30_Hudson_Yards','Home to the Edge observation deck.','Opened')
+ b('50 Hudson Yards',2022,[292,249,314,269])
+ b('Empire State Building',1931,'M318 240V193H319V172H323V156L326 147L330 109L331 76L332 109L337 148L342 156V171H345V193H347V235Z','Empire_State_Building','Completed April 11, 1931. Opened May 1.')
+ b('Kimmel Pavilion',2018,'M319 303V240L342 235L441 239V262H447V334H342V307Z','NYU_Langone_Health','NYU Langone’s waterfront hospital pavilion.','Opened')
+ b('Times Square Tower',2004,'M671 247V242L675 236H684L689 244V260H685V247Z','Times_Square_Tower')
+ b('4 Times Square',1999,'M688 358V262H701V250L708 247H728V250H738V360Z','4_Times_Square','Formerly the Condé Nast Building.')
+ b('The Corinthian',1988,'M736 366V222H739V212H744V203H752V199H756V193H763V200H773V208H783V216H793V229H785V332H762V365Z','The_Corinthian_(Manhattan)','The scalloped façade is formed by curved bay windows.')
+ b('MetLife Building',1963,'M980 218V186L1014 184L1016 258H984Z','MetLife_Building','Originally the Pan Am Building.')
+ b('Chrysler Building',1930,'M950 216V205H954V185L960 160L966 139L967 111L969 139L976 159L980 184V214Z','Chrysler_Building','The stainless steel Art Deco crown on Lexington Avenue.')
+ b('One Vanderbilt',2020,'M852 229L858 144L866 142L867 117H873V95L878 89L882 88L884 63L885 87H888V118H892V127H894L898 230H888V219H867V229Z','One_Vanderbilt','Opened September 14 beside Grand Central Terminal.','Opened')
+ b('383 Madison Avenue',2001,'M1069 240V217H1073V208L1105 206V214H1117V231H1097V245Z','383_Madison_Avenue','Former Bear Stearns headquarters.')
+ b('270 Park Avenue',2025,'M1121 230V195H1125V139H1129V100H1134V70L1140 68H1165V97H1170V133H1174V175H1177V190H1180V221H1139V230Z','270_Park_Avenue_(2021–present)','JPMorgan Chase headquarters. Completed August 25.')
+ b('277 Park Avenue',1964,'M1181 270V212L1203 209H1228V270H1206V263H1193V276H1181Z','277_Park_Avenue')
+ b('Tudor City',1927,'M1006 328V282L1013 271H1027L1032 288L1040 272H1050L1054 283H1061L1066 272L1077 293H1087V287H1101V281H1148V351H1115L1081 332L1052 317Z','Tudor_City','The first two apartment buildings opened September 30.','First opened')
+ b('Manhattan Place',1984,'M689 363V262H696V257H730L741 265V358Z','Manhattan_Place','Condominiums at 630 First Avenue.','Opened')
+ b('The Horizon',1988,'M785 335V230H793V220H807V215H833V225H852V263H857V366H824V331Z','Manhattan_Place','Residential tower on East 37th Street.','Opened')
+ b('685 First Avenue',2019,'M910 366V217L926 214H983V339L957 357L938 355Z','685_First_Avenue','One United Nations Park, clad in black glass.')
+ b('American Copper Buildings',2017,'M601 344V314L604 278L600 214L610 209V198H616V194L628 189V179L634 177H648V188H658L660 277L659 373H610V344Z','American_Copper_Buildings','A skybridge connects the two copper-clad residential towers.')
 }
 if(cityId==='chicago'){
  const b=building
@@ -108,7 +101,7 @@ function eveningPhoto(photo){
   for(let x=0;x<c.width;x++,i+=4){
    const u=x/c.width,ny=cityId==='new-york'
    const r=p[i],v=p[i+1],b=p[i+2],lum=(r*.27+v*.59+b*.14)/255
-   const water=clamp((row-(ny?322-35*u:398-10*u))/3)
+   const water=clamp((row-(ny?395-9*u+clamp((u-.69)*13)*31:398-10*u))/3)
    const sun=1/(1+65*(u-.055)**2)
    const light=lum*lum*(.9+.55*(1-u))
    const sparkle=water*sun*clamp((lum-.23)*3.2)**2
@@ -169,7 +162,7 @@ function waterfrontRenderer(photo,background,sunset,canvas){
   g.clip(permanent)
   g.drawImage(source,0,offset,1500,height)
   g.restore()
-  // Water is continuous across time, including the pier at Domino Park.
+  // Water is continuous across time, including the East River ferry.
   const edge=cityId==='chicago'?524:528
   g.drawImage(source,0,(edge-offset)*photo.width/1500,photo.width,photo.height-(edge-offset)*photo.width/1500,0,edge,1500,offset+height-edge)
   if(offset+height<740){

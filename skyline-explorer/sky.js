@@ -33,7 +33,7 @@ if(city){
  p[4].innerHTML='<a href="https://commons.wikimedia.org/wiki/File:'+city.file+'" target="_blank" rel="noopener">'+city.file.replaceAll('_',' ')+'</a> by '+city.by+'. The photograph and its layered, colour-adjusted adaptations are available under <a href="https://creativecommons.org/licenses/'+city.license+'/4.0/" target="_blank" rel="noopener">CC '+city.license.toUpperCase()+' 4.0</a>.'
  document.querySelector('.brand svg path').setAttribute('d',cityId==='chicago'?'M2 36H46M4 33V22H9V33M12 33V16H15V10H18V6H23V10H26V20H28V33M19 6V1M22 6V1M31 33V20L35 14L38 20V33M40 33V10H45V33':'M2 36H46M4 33V20H9V33M12 33V13H15V9H17V6H20V9H22V13H25V33M18.5 6V1M28 33V22H33V33M36 33V17L40 9L44 17V33M40 9V4')
 }
-photo.src=city?cityId+'.jpg':'olympic.jpg'
+photo.src=cityId==='new-york'?'new-york.jpg?v=greenpoint':city?cityId+'.jpg':'olympic.jpg'
 background.src='harbour.png'
 
 sunset.src='sunset.png'
