@@ -7,9 +7,14 @@ const names=Object.keys(areas)
 const featured=['Annex','The Beaches','Trinity-Bellwoods','High Park North','Kensington-Chinatown','South Riverdale']
 const metrics=['Overall','Walkability','Public transit','Parks & green space','Safety','Affordability']
 const link=name=>'#area/'+encodeURIComponent(name)
-const shape=name=>`<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${areas[name]}"/></svg>`
+const silhouette=name=>`<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${areas[name]}"/></svg>`
+function card(name){
+ const i=featured.indexOf(name)
+ if(i<0)return `<a href="${link(name)}">${silhouette(name)}${name}<i>→</i></a>`
+ return `<a class="scene" href="${link(name)}"><span class="picture" style="--x:${i%2*100}%;--y:${[3,50,97][Math.floor(i/2)]}%"></span><span class="caption">${name}<i>→</i></span></a>`
+}
 function cards(all){
-  $('#cards').innerHTML=(all?names:featured).map(name=>`<a href="${link(name)}">${shape(name)}${name}<i>→</i></a>`).join('')
+  $('#cards').innerHTML=(all?names:featured).map(card).join('')
   $('#more').textContent=all?'Show fewer ↑':'View all 158 →'
 }
 $('#more').onclick=()=>cards($('#cards').children.length===6)

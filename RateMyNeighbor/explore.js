@@ -1,3 +1,4 @@
+import {attachNotes} from './notes.js'
 import {bindSearch} from './lookup.js'
 import {landscape} from './land.js'
 const types=['Schools','Groceries','Subway','LRT','Streetcar','Bus','Parks','Recreation']
@@ -70,6 +71,7 @@ export async function explore(panel,query,link){
    if(group.length)L.polyline(group,{renderer,interactive:false,color:['#e1bc80','#dec9a4','#c4c6bd','#ccd4cb','#95c197','#85bcd8'][i],weight:[4,3,2,1.5,1.4,2][i],dashArray:i===4?'4 3':null}).addTo(streets)
   })
  }
+ const notes=attachNotes(map,areaAt)
  const near=el('#near'),input=el('#locate input'),choices=el('#choices')
  const active=types.map(()=>true)
  const boundaries={},labels=L.layerGroup().addTo(map),points=L.layerGroup().addTo(map),tracks=L.layerGroup().addTo(map)
@@ -95,7 +97,7 @@ export async function explore(panel,query,link){
   map.on('zoomstart',()=>tip.remove())
   layer.on('mouseover',()=>layer.setStyle({fillOpacity:map.getZoom()>=14?.04:.36}))
   layer.on('mouseout',()=>layer.setStyle(style(n)))
-  layer.on('click',()=>{if(!locationName||n!==selected)select(n)})
+  layer.on('click',()=>{if(!notes.placing&&(!locationName||n!==selected))select(n)})
  }
  for(const park of parks){
   park[5]=areaAt([park[1],park[2]])||''
@@ -168,6 +170,20 @@ export async function explore(panel,query,link){
    controls.lastChild.disabled=!selected
    controls.lastChild.onclick=()=>map.fitBounds(boundaries[selected].getBounds(),{padding:[15,15]})
    near.append(controls)
+   if(!postal){
+    const [lat,lng]=origin
+    const params=new URLSearchParams({ZoomLevel:18,Center:lat+','+lng,LatitudeMax:lat+.0016,LatitudeMin:lat-.0016,LongitudeMax:lng+.002,LongitudeMin:lng-.002,GeoName:locationName+', Toronto, ON',PropertyTypeGroupID:1,TransactionTypeId:2})
+    const property=document.createElement('a')
+    property.className='property'
+    property.target='_blank'
+    property.rel='noopener noreferrer'
+    property.href='https://www.realtor.ca/map#'+params.toString().replaceAll('+','%20')
+    property.textContent='Listings near '+locationName+' on REALTOR.ca ↗'
+    near.append(property)
+   }
+   const hint=document.createElement('p')
+   hint.textContent='Choose “Add a note”, then tap a spot. Open a yellow pin to vote.'
+   near.append(hint)
   }
   for(const k of [6,0,1,2,3,4,5,7]){
    const t=types[k]
@@ -209,6 +225,7 @@ export async function explore(panel,query,link){
   near.scrollTop=0
  }
  function select(n='',pt=null,label='',isPostal=false){
+  notes.reset()
   postal=isPostal
   hide()
   choices.hidden=true
@@ -247,5 +264,5 @@ export async function explore(panel,query,link){
  map.on('moveend',draw)
  if(typeof query==="string")select(query)
  else choose(query)
- return ()=>{hide();map.remove()}
+ return ()=>{notes.destroy();hide();map.remove()}
 }

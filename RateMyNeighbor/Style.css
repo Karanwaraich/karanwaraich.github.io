@@ -132,3 +132,21 @@ nav button{padding:10px}
 #near .parkList summary{position:sticky;top:0;background:white}
 .exploreTop h2{overflow-wrap:anywhere}
 @media(max-width:680px){#search input::placeholder,#locate input::placeholder{font-size:12px}}
+#cards a.scene{display:block;padding:0;overflow:hidden;background:#fff;border:1px solid #dfe6df;transition:transform .2s,box-shadow .2s}
+#cards a.scene:hover{transform:translateY(-3px);box-shadow:0 8px 22px #173d331f}
+.scene .picture{display:block;aspect-ratio:1.75;background-image:url(images/neighbourhoods.png);background-size:202% auto;background-position:var(--x) var(--y)}
+.scene .caption{display:flex;align-items:center;padding:17px 20px;gap:6px}
+.scene i{display:grid;place-items:center;width:30px;height:30px;background:#ecf4ed;border-radius:50%;flex:none}
+.noteTools{display:flex;align-items:end;flex-direction:column;gap:5px}
+.noteTools button,.noteCard button{background:#123e35;color:white;font: bold 14px Arial;padding:11px 15px;box-shadow:0 2px 8px #1233}
+.noteTools span:not(:empty){background:white;color:#123e35;padding:5px 9px;border-radius:9px}
+#city.placing,#city.placing .leaflet-container{cursor:crosshair}
+#city.placing .leaflet-pane.leaflet-overlay-pane *,#city.placing .leaflet-marker-pane *{pointer-events:none!important}
+.notePin span{display:grid;place-items:center;width:30px;height:30px;background:#ffcd54;color:#362707;font:bold 21px Arial;border-radius:50% 50% 50% 3px;box-shadow:0 2px 6px #0004;border:2px solid white}
+.noteCard{max-width:min(250px,57vw);overflow-wrap:anywhere;font-size:14px}
+.noteCard b,.noteCard small,.noteCard output{display:block;margin:7px 0}
+.noteCard textarea{margin:6px 0;height:80px;font-size:16px}
+.noteCard button{padding:7px 10px;margin:3px;background:#e9f3ee;color:#123e35;box-shadow:none}
+.noteCard button[aria-pressed=true],form.noteCard button{background:#126650;color:white}
+.noteCard button:disabled{opacity:.75;cursor:default}
+#near .property{display:block;margin:12px 0;padding:12px;background:#edf4ef;color:#135543;border-radius:12px;font-size:14px;font-weight:bold}
