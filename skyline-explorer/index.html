@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Toronto Skyline | 1975–2026</title>
+<meta name="description" content="Explore the changing waterfronts of Toronto, New York City and Chicago from 1975 to 2026.">
+<link rel="preload" as="image" href="sunset.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<div id="pan"><div id="scene">
+<canvas id="sky" aria-label="Toronto skyline looking north across Lake Ontario"></canvas>
+<canvas id="previous"></canvas>
+<svg id="outline" viewBox="0 0 1500 740"><path id="trace"/></svg>
+</div></div>
+<header>
+<div class="brand"><svg viewBox="0 0 48 42" width="46" height="42" stroke-width="1.6"><path d="M2 34h44M5 34v-8h5v8m1-10q5-6 10 0M16 34l2-19h3l2 19M16 13h7m-3.5-2V2m6 32V21h5v13m1-15v-4h6v19m2 0V24h4v10M8 38h32"/></svg><span><span id="cityName">Toronto</span><span class="suffix"> Skyline</span></span>
+<svg class="chevron" width="20" height="20" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+<select aria-label="Choose city" id="citySelect"><option value="toronto">Toronto</option><option value="new-york">New York City</option><option value="chicago">Chicago</option></select></div>
+<nav>
+<div class="switch" role="group" aria-label="Time of day">
+<button id="day" aria-label="Day" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg><span>Day</span></button>
+<button id="sunset" aria-label="Sunset" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 17h20M6 21h12M7 14a5 5 0 0 1 10 0M12 2v4M3 6l3 3m12 0 3-3M2 13h2m16 0h2"/></svg><span>Sunset</span></button>
+</div>
+<button id="about" aria-label="About and sources"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg><span>About</span></button>
+</nav>
+</header>
+<div id="tooltip" hidden><strong id="nameText"></strong><div id="dateText"></div><small id="detailText"></small><a id="source" target="_blank" rel="noopener">View source ↗</a></div>
+<footer>
+<div class="controls">
+<button id="prev" aria-label="Previous year"><svg viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></svg></button>
+<output id="year" for="slider">2026</output>
+<button id="next" aria-label="Next year" disabled><svg viewBox="0 0 24 24"><path d="m10 5 7 7-7 7"/></svg></button>
+</div>
+<div id="caption"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span id="place">Olympic Island</span><i></i><span id="water">Lake Ontario</span></div>
+<div class="timeline">
+<button id="play" aria-label="Play timeline"><svg viewBox="0 0 24 24"><path id="glyph" d="M7 4L20 12L7 20Z" fill="currentColor"/></svg></button>
+<div id="rail">
+<div class="track"></div>
+<input type="range" min="1975" max="2026" value="2026" id="slider" aria-label="Skyline year">
+</div>
+</div>
+</footer>
+</main>
+<dialog id="info">
+<button id="closeInfo" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+<h1>Toronto Skyline</h1>
+<p>Look north across Lake Ontario from Olympic Island. Drag the slider, use the arrows or play the timeline. Hover over a building to identify it. Click or tap to keep its source open. On narrow screens, swipe the skyline to look around.</p>
+<h2>How the view changes</h2>
+<p>The site opens with the photograph taken on June 20, 2026. Choose Day or Sunset to change the light at any year without moving the camera. Sunset is a simulation with a generated sky and lake, lighting on selected panes visible in the daytime photo, and reflections inspired by <a href="https://commons.wikimedia.org/wiki/File:Toronto_Skyline_at_night_2024-08-23.jpg" target="_blank" rel="noopener">TheWxResearcher’s evening photograph</a>.</p>
+<p>The timeline uses the year listed in the linked record for each indexed building. Dates may differ between sources, especially when condo registration follows construction. The CN Tower was finished on April 2, 1975. SkyTower is shown at its 2026 topping out, with its crane still visible. Some years have no new buildings in the index.</p>
+<p>Earlier views are reconstructions. Building identifications are based on shapes, locations and sight lines. Hidden façades are extended from visible floors. The distant shoreline is reconstructed. Small or partly obscured buildings without a reliable individual identification are grouped into approximate periods and have no label. The same lighting scheme is used throughout the years.</p>
+<details><summary>Buildings and sources</summary><div id="index"></div></details>
+<h2>Photography</h2>
+<p><a href="https://commons.wikimedia.org/wiki/File:Toronto_Skyline_from_Olympic_Island,_June_20_2026_(edited).jpg" target="_blank" rel="noopener">Toronto Skyline from Olympic Island</a> by Dillan Payne, edited by Chronus. The resized photo and the layered visual adaptations on this site are licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
+</dialog>
+<script src="landmarks.js"></script><script src="render.js"></script><script src="cities.js"></script><script src="sky.js"></script>
+</body></html>
