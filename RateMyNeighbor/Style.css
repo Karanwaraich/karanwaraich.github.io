@@ -198,3 +198,11 @@ summary{cursor:pointer}
 .activityPin.both{background:linear-gradient(120deg,#ad450e 50%,#5635a0 50%)}
 .filings{max-height:195px;overflow:auto;white-space:pre-line;font:14px/1.5 Arial;color:#102f2a}
 .filings div+div{margin-top:10px;padding-top:10px;border-top:1px solid #d0dfd8}
+#calendar,#calendar div:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;min-width:0}
+#calendar{padding:12px 16px;margin-bottom:12px;background:#fbecf2;border-radius:14px;font-size:14px}
+#calendar label{cursor:pointer;font-weight:bold;color:#78234e}
+#calendar input{margin:0 4px 0 0;accent-color:#a12261}
+#calendar select{max-width:min(100%,310px);min-width:0;padding:7px;border-radius:12px;border:1px solid #d7b6c5;background:white}
+#calendar a{margin-left:auto;font-size:13px;text-decoration:underline}
+.festivalPin{display:grid;place-items:center;background:#a12261;color:white;font:bold 16px Arial;border:2px solid white;border-radius:50%;box-shadow:0 2px 5px #0004}
+.filings summary{cursor:pointer}
