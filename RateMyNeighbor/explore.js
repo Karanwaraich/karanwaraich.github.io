@@ -1,3 +1,4 @@
+import {activity} from './activity.js'
 import {attachNotes} from './notes.js'
 import {regionLayers} from './regional.js'
 import {bindSearch,directory,villages,lakes} from './lookup.js'
@@ -32,6 +33,7 @@ export async function explore(panel,query,link){
  panel.innerHTML=`<div class="exploreTop"><h2>Explore the GTA</h2>
  <form id="locate"><input aria-label="Address, postal code or neighbourhood" placeholder="Address, postal code or neighbourhood" autocomplete="off"><button>Search</button><div id="choices" hidden></div></form></div>
  <div id="layers">${types.map((t,i)=>`<label style="--ink:${colors[i]}"><input type="checkbox" checked>${t}</label>`).join('')}<button id="reset">Full GTA</button></div>
+ <div id="activity"></div>
  <div class="atlasGrid"><div id="city" aria-label="Interactive GTA map"></div><aside id="near"></aside></div>
  <p class="sources">Regional streets, buildings and amenities © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Regional stops show locations only. City of Toronto Open Data · Postal locations adapted from Statistics Canada, National Address Register, Dec 2026 · Straight-line distances · School locations do not determine attendance boundaries. Grocery listings are partial matches from DineSafe inspections. TTC scheduled routes, Dec 20, 2026 – Jan 2, 2027. <a href="https://www.ttc.ca/routes-and-schedules">Check current service ↗</a></p>`
  const map=L.map(el('#city'),{zoomSnap:.25,minZoom:6,maxZoom:18,zoomAnimation:false,attributionControl:true})
@@ -291,8 +293,9 @@ export async function explore(panel,query,link){
   draw()
   show()
  })
+ const stopActivity=activity(map,el('#activity'))
  map.on('moveend',draw)
  if(typeof query==="string")select(query)
  else choose(query)
- return ()=>{notes.destroy();hide();map.remove()}
+ return ()=>{stopActivity();notes.destroy();hide();map.remove()}
 }
