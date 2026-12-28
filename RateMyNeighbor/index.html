@@ -7,14 +7,14 @@
 <script src="./geo/leaflet.js" defer></script>
 <link rel="stylesheet" href="./Style.css">
 <header><a href="./" class="brand"><svg width="35" height="40" viewBox="0 0 36 40"><path fill="#146753" d="M18 40Q1 26 1 17a17 17 0 1 1 34 0Q35 26 18 40"/><path fill="#dcfc90" d="M8 16l10-9 10 9v9h-7v-7h-6v7H8Z"/></svg>Rate My Neighborhood</a>
-<nav><a href="#browse">Explore</a><a href="#map">Map</a><a href="#compare">Compare</a><a id="moderate" href="#queue" hidden>Reports</a><button id="account">Sign in</button></nav></header>
+<nav><a href="#browse">Explore</a><a href="#map">Map</a><a href="#events">Events</a><a href="#compare">Compare</a><a id="moderate" href="#queue" hidden>Reports</a><button id="account">Sign in</button></nav></header>
 <dialog id="login"><h2>Sign in to review</h2><p>Use your Gmail account by choosing <strong>Continue with Google</strong> on the ChatGPT sign-in screen. You can also use an existing ChatGPT account.</p><a class="google" target="_top" id="continue">Continue to ChatGPT →</a><button id="cancelLogin">Cancel</button></dialog>
 <main>
 <section id="home">
 <div class="intro">
 <b>Toronto &amp; North York</b>
 <h1>Find your<br><em>neighbourhood.</em></h1>
-<p>Read local reviews and see what’s within walking distance of your next home.</p>
+<p>Explore local reviews, upcoming events and what’s changing on your street.</p>
 <form id="search"><input type="search" aria-label="Home address, postal code or neighbourhood" placeholder="Address, postal code or neighbourhood" autocomplete="off" required><button aria-label="Search"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l7 7"/></svg></button>
 <div id="matches" hidden></div></form>
 <a href="#browse">Browse neighbourhoods →</a>

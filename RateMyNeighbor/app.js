@@ -83,12 +83,15 @@ async function toolsPage(page,id){
  const panel=$('#panel')
  const title=$('#detail h1')
  try{
- if(page==='#map'){
+ if(page==='#map'||page==='#events'){
   title.remove()
   const query=pending
   pending=''
   const cleanup=await explore(panel,query,link)
-  if(id===version)dispose=cleanup
+  if(id===version){
+   dispose=cleanup
+   if(page==='#events')$('#festivals').click()
+  }
   else cleanup?.()
  }else if(page==='#compare'){
   title.textContent='Compare neighbourhoods'
@@ -115,6 +118,10 @@ async function toolsPage(page,id){
 
 let version=0
 async function route(){
+  for(const a of document.querySelectorAll('nav a')){
+    if(a.hash===location.hash)a.setAttribute('aria-current','page')
+    else a.removeAttribute('aria-current')
+  }
   dispose?.()
   dispose=null
   const id=++version
@@ -125,7 +132,7 @@ async function route(){
   input.value=''
   list.hidden=true
   window.scrollTo(0,0)
-  if(['#compare','#map'].includes(location.hash)){
+  if(['#events','#compare','#map'].includes(location.hash)){
     $('#home').hidden=true
     detail.hidden=false
     return toolsPage(location.hash,id)

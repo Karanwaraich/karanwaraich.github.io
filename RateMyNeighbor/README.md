@@ -54,6 +54,6 @@ To update, open [Refresh Toronto map](https://github.com/Karanwaraich/karanwarai
 
 ## Festivals & Events
 
-In Map, enable Festivals & Events. Choose a date window or Free only, then pick a listing in view or a pink pin. Counts on pink pins group listings at one location. Dates use Toronto time and include today. The City’s [Festivals & Events calendar](https://open.toronto.ca/dataset/festivals-events/) supplies approved listings and venue coordinates under the Open Government Licence – Toronto. Unmapped events are omitted. Confirm availability, admission conditions and times with organizers.
+Choose Events in the navigation for a direct link to #events, or enable Festivals & Events in Map. Choose a date window or Free only, then pick a listing in view or a pink pin. Counts on pink pins group listings at one location. Dates use Toronto time and include today. The City’s [Festivals & Events calendar](https://open.toronto.ca/dataset/festivals-events/) supplies approved listings and venue coordinates under the Open Government Licence – Toronto. Unmapped events are omitted. Confirm availability, admission conditions and times with organizers.
 
 The same manual Refresh Toronto map workflow runs events.py and updates events.json alongside the permit data. Past dates disappear automatically. New listings, cancellations and schedule changes depend on a refresh. The displayed date is the import date. A bundled copy is used if the public feed is unavailable.

@@ -206,3 +206,43 @@ summary{cursor:pointer}
 #calendar a{margin-left:auto;font-size:13px;text-decoration:underline}
 .festivalPin{display:grid;place-items:center;background:#a12261;color:white;font:bold 16px Arial;border:2px solid white;border-radius:50%;box-shadow:0 2px 5px #0004}
 .filings summary{cursor:pointer}
+
+/* Editorial typography and shared map controls */
+:root{--paper:#fdfbf6;--text:#202331;--accent:#ae3429;--rule:#d8d5cb}
+body{background:var(--paper);color:var(--text)}
+header{border-bottom:1px solid var(--text)}
+.brand{font: bold 25px Georgia,serif;letter-spacing:-1.2px}
+.brand svg{width:30px}
+.brand path:first-child{fill:var(--accent)}
+.brand path+path{fill:var(--paper)}
+nav{font-size:14px}
+button,#search button,.google{background:var(--text);color:white;border-radius:6px}
+#account{padding:11px 20px}
+nav a[aria-current],nav a:hover,.intro em,.intro>a,.guide b,#calendar label{color:var(--accent)}
+nav a[aria-current]{text-decoration:underline;text-underline-offset:6px}
+.intro b,.guide b,#activity strong,dialog:before,#near small{font:600 12px/1.5 monospace;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent)}
+.intro b:before{content:"";display:inline-block;vertical-align:middle;background:currentColor;height:2px;width:30px;margin-right:12px}
+.intro p,.sources,footer{color:#555660}
+#search,#locate{border-radius:8px;border-color:#aaa89f;background:white}
+#search button{background:var(--accent)}
+#search:focus-within{outline-color:var(--accent)}
+figure,#city,#near,.guide{border-radius:8px}
+figcaption button{background:var(--paper);color:var(--text);border-radius:50%}
+#detail h1,h2{font-family:Georgia,serif;font-weight:400;letter-spacing:-.04em}
+#detail h1{font-size:clamp(36px,5vw,68px)}
+#layers label,#reset,#activity select,#calendar select{border-radius:5px;border-color:var(--rule);color:var(--text)}
+#activity,#calendar{border-radius:0;background:transparent;border-top:1px solid var(--rule);margin:0;padding:12px 0}
+#calendar{border-bottom:1px solid var(--rule);margin-bottom:16px}
+#calendar label:first-child:before{content:"★ ";color:#a12261}
+#calendar a,#activity summary{color:#565766}
+#near{border-color:var(--rule)}
+#near button,#choices button,#directory a:hover{color:var(--accent)}
+.guide,.grid>*{background:#f0eee7}
+dialog{padding:32px;background:var(--paper);border-radius:10px;box-shadow:0 20px 90px #1113}
+dialog:before{display:block;content:"Rate My Neighborhood";margin-bottom:18px}
+dialog h2{font-size:40px}
+dialog p{color:#555660}
+dialog .google{border:0;padding:16px}
+#cancelLogin{background:none;color:var(--text);width:100%;margin-top:6px}
+@media(max-width:800px){header{height:auto;flex-direction:column;padding:14px 0}.brand{font-size:22px}nav{gap:13px;font-size:13px;flex-wrap:wrap;justify-content:center}#account{padding:9px 12px}}
+@media(max-width:390px){.intro h1{font-size:12vw}nav{gap:9px}#account{padding:8px}}
