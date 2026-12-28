@@ -17,7 +17,7 @@ async function load(key){
  if(!r.ok)throw Error('Could not load addresses')
  return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()
 }
-async function lookup(raw,names){
+async function lookup(raw,names,local){
  const q=raw.trim().replace(/^(?:(?:apt|unit|suite)\.?\s*|#)\w+[,\s-]+/i,'').replace(/^\d+\s*-\s*(?=\d)/,'')
  const code=clean(q).toUpperCase()
  if(/^[ML]\d[A-Z]?(?:\d[A-Z]?\d?)?$/.test(code)){
@@ -39,10 +39,11 @@ async function lookup(raw,names){
   const term=street((city?input.slice(0,-city.length):input).split(',')[0])
   const jobs=[]
   if(!city||!directory[city])jobs.push(cached(number[0]))
-  if(!city||directory[city])jobs.push(cached('addr'+Number(number)%64))
+  if(!local&&(!city||directory[city]))jobs.push(cached('addr'+Number(number)%64))
   const matches=[]
   for(const rows of await Promise.all(jobs)){
    for(const [label,info,y,x] of rows){
+    if(local&&!['former Toronto','North York','East York','Toronto'].includes(info))continue
     if(!label.startsWith(number)||/\d/.test(label[number.length]||''))continue
     if(city&&city!=='Toronto'&&info!==city)continue
     const value=street(label)
@@ -53,9 +54,10 @@ async function lookup(raw,names){
  }
  const term=clean(q)
  const rows=names.map(label=>({label,info:directory[label]||'Toronto',type:'area',exact:clean(label)===term||clean('the '+label)===term}))
- for(const [label,info,y,x] of villages){
+ for(const [label,info,y,x] of local?[]:villages){
   if(clean(label).includes(term)||clean(label+info)===term)rows.push({label,info,y,x,type:'community',exact:clean(label)===term||clean(label+info)===term})
  }
+ if('northyork'.startsWith(term))rows.push({label:'North York',info:'North York Centre',type:'community',y:43.7674,x:-79.4139,exact:term==='northyork'})
  if('toronto'.startsWith(term))rows.push({label:'Toronto',info:'City map',type:'city',exact:term==='toronto'})
  return rows.filter(r=>r.exact||clean(r.label).includes(term)).sort((a,b)=>b.exact-a.exact||Number(b.type==='area')-Number(a.type==='area')).slice(0,12)
 }
@@ -72,13 +74,14 @@ export function bindSearch(form,list,names,pick){
   const raw=input.value.trim()
   if(!raw)return hide()
   list.hidden=false
-  list.textContent='Searching the GTA…'
+  list.textContent='Searching…'
   try{
-   const rows=await lookup(raw,names)
+   const rows=await lookup(raw,names,form.id==='search')
    if(id!==seq)return
    function go(row){hide();pick(row)}
    if(submit&&rows.length&&(rows.length===1||rows[0].exact&&!rows[1].exact))return go(rows[0])
    list.textContent=rows.length?'':/^[ml]\d/i.test(raw)?'Postal code unavailable. Try a GTA street address.':'No match. Try a house number and street, e.g. 100 Queen St W.'
+   if(!rows.length&&form.id==='search')list.innerHTML='No local match. <a href="#map">Search the full GTA map →</a>'
    for(const row of rows){
     const b=document.createElement('button')
     b.type='button'

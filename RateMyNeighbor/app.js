@@ -1,3 +1,4 @@
+import {guides} from './guides.js'
 import {bindSearch,directory,profiles} from './lookup.js'
 import {explore} from './explore.js'
 let dispose, pending=''
@@ -5,26 +6,52 @@ const $ = s=>document.querySelector(s)
 const areas=await fetch('./areas.json').then(r=>r.json())
 Object.assign(areas,profiles)
 const names=Object.keys(areas).sort()
-const featured=['Annex','The Beaches','Trinity-Bellwoods','High Park North','Kensington-Chinatown','South Riverdale']
 const metrics=['Overall','Walkability','Public transit','Parks & green space','Safety','Affordability']
 const link=name=>'#area/'+encodeURIComponent(name)
-const silhouette=name=>`<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${areas[name]}"/></svg>`
-function card(name){
- const i=featured.indexOf(name)
- if(i<0)return `<a href="${link(name)}">${silhouette(name)}${name}<i>→</i></a>`
- return `<a class="scene" href="${link(name)}"><span class="picture" style="--x:${i%2*100}%;--y:${[3,50,97][Math.floor(i/2)]}%"></span><span class="caption">${name}<i>→</i></span></a>`
+const focus=Object.keys(guides).sort()
+const photos=[
+ [5,'Annex','The Annex','Tree canopy and downtown skyline above the Annex'],
+ [2,'North Riverdale','Riverdale Park East','The skyline across Riverdale Park East'],
+ [17,'Willowdale West','Mel Lastman Square','Mel Lastman Square in North York'],
+ [6,'Annex','Annex houses','Brick homes along a street in the Annex'],
+ [0,'Avondale','Yonge & Sheppard','Looking north on Yonge at Sheppard']
+]
+let slide=0
+function showPhoto(delta){
+ slide=(slide+delta+photos.length)%photos.length
+ const [file,name,label,alt]=photos[slide]
+ $('#view').src='./images/local-'+file+'.jpg'
+ $('#view').alt=alt
+ $('#caption').textContent=label+' →'
+ $('#caption').href=link(name)
 }
-function cards(all,region=''){
- const subset=names.filter(n=>!region||(directory[n]||'Toronto')===region)
- $('#cards').innerHTML=(all?subset:featured).map(card).join('')
- $('#more').textContent=all?'Featured ↑':'View all '+names.length+' →'
- $('#more').dataset.all=String(all)
- for(const b of document.querySelectorAll('.regions button'))b.setAttribute('aria-pressed',String(region===b.textContent))
+$('#prev').onclick=()=>showPhoto(-1)
+$('#next').onclick=()=>showPhoto(1)
+showPhoto(0)
+function browse(){
+ $('#home').hidden=true
+ detail.hidden=false
+ detail.innerHTML=`<a href="./">← Home</a><h1>Neighbourhoods</h1>
+ <p>Toronto &amp; North York · <a href="#map">View the full GTA map →</a></p>
+ <input id="filter" type="search" placeholder="Filter by name" aria-label="Filter neighbourhoods">
+ <div id="directory"></div>`
+ const filter=$('#filter')
+ function render(){
+  const matches=focus.filter(n=>n.toLowerCase().includes(filter.value.trim().toLowerCase()))
+  $('#directory').innerHTML=matches.map(n=>`<a href="${link(n)}">${n} →</a>`).join('')||'No neighbourhoods found.'
+ }
+ filter.oninput=render
+ render()
 }
-$('#more').onclick=()=>cards($('#more').dataset.all!=='true')
-for(const b of document.querySelectorAll('.regions button'))b.onclick=()=>cards(true,b.textContent)
+function guide(name){
+ if(!Object.hasOwn(guides,name))return ''
+ const [review,share,type,transit]=guides[name]
+ return `<section class="guide"><b>Editorial review</b><p>${review}</p>
+ <p>In 2021, ${share}% of occupied homes were ${type}. Public transit was the main way to work for ${transit}% of commuters.</p>
+ <small>Local guide based on <a href="https://www.openstreetmap.org/search?query=${encodeURIComponent(name+', Toronto, Ontario')}">OpenStreetMap</a> and <a href="https://open.toronto.ca/dataset/neighbourhood-profiles/">City of Toronto neighbourhood profiles</a>. Commute figures reflect pandemic conditions.</small></section>`
+}
 const input=$('#search input'), list=$('#matches')
-const closeSearch=bindSearch($('#search'),list,names,row=>{
+const closeSearch=bindSearch($('#search'),list,focus,row=>{
  if(row.type==='area')location.hash=link(row.label)
  else{
   pending=row
@@ -52,7 +79,7 @@ function average(rows,i){
 }
 const note='<p>Community ratings out of 5. Safety and affordability reflect personal impressions. A dash means no ratings yet.</p>'
 async function toolsPage(page,id){
- detail.innerHTML='<a href="./">← Search the GTA</a><h1></h1><div id="panel"></div>'
+ detail.innerHTML='<a href="./">← Home</a><h1></h1><div id="panel"></div>'
  const panel=$('#panel')
  const title=$('#detail h1')
  try{
@@ -103,14 +130,11 @@ async function route(){
     detail.hidden=false
     return toolsPage(location.hash,id)
   }
-  if(!name){
-    cards(location.hash==='#browse')
-    if(location.hash==='#browse') $('.row').scrollIntoView()
-    return
-  }
+  if(location.hash==='#browse')return browse()
+  if(!name)return
   sessionStorage.area=name
 
-  detail.innerHTML=`<a href="./">← Search the GTA</a><p>${directory[name]||'Toronto'} · Ontario</p><h1>${name}</h1><a id="local" href="#map">Explore on map →</a> · <a href="#compare">Compare with another neighbourhood →</a>${note}<div id="reviews">Loading reviews…</div>`
+  detail.innerHTML=`<a href="./">← Home</a><p>${directory[name]||'Toronto'} · Ontario</p><h1>${name}</h1><a id="local" href="#map">Explore on map →</a> · <a href="#compare">Compare with another neighbourhood →</a>${guide(name)}${note}<div id="reviews">Loading reviews…</div>`
   try{
     $('#local').onclick=()=>pending=name
     const rows=await reviews(name)

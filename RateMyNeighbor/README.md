@@ -1,8 +1,18 @@
-# Community map notes
+# Rate My Neighborhood
+
+The homepage and Explore directory feature 96 neighbourhoods in the former Toronto, North York and East York areas, including the Beaches and Don Valley. The full GTA is available on Map. Existing links, saved reviews and map notes keep their original identifiers.
+
+## Editorial reviews and photography
+
+Each featured profile has an original editorial review in `guides.js`. Local observations draw on mapped streets, parks and transit. Check routes against [OpenStreetMap](https://www.openstreetmap.org/) and local schedules. These entries have no stars, authors posing as residents or votes. Only resident submissions affect ratings.
+
+Housing mix and commuting figures come from [Toronto’s 2021 Neighbourhood Profiles](https://open.toronto.ca/dataset/neighbourhood-profiles/). Match on neighbourhood number, divide the largest structural housing category by occupied private dwellings and public transit commuters by all commuters in the main mode table. Round to whole percentages. Pandemic-era commute data may differ from current patterns.
+
+The homepage shows a single photo at a time. The credits below it link to the Wikimedia Commons originals and Creative Commons licences for Canmenwalker, Dillan Payne, Enoch Leung, SimonP and SounderBruce. Preserve these credits when publishing.
 
 ## Greater Toronto Area coverage
 
-[Open RateMyNeighbor](https://karanwaraich.github.io/RateMyNeighbor/). Use the Toronto, Peel, York, Durham and Halton filters to browse all 25 municipalities. Toronto retains 158 official neighbourhood profiles. The other 24 municipalities and two First Nations census subdivisions have their own profiles. Named community markers such as Unionville open local maps. Reviews and comparisons there use the containing municipality or census subdivision. Regional boundaries are generalized and are unsuitable for legal or property decisions.
+[Open Rate My Neighborhood](https://karanwaraich.github.io/RateMyNeighbor/). Open Map to search all 25 municipalities. Toronto retains 158 official neighbourhood profiles. The other 24 municipalities and two First Nations census subdivisions have their own profiles. Named community markers such as Unionville open local maps. Reviews and comparisons there use the containing municipality or census subdivision. Regional boundaries are generalized and are unsuitable for legal or property decisions.
 
 Search a civic address with the municipality to distinguish duplicate street names. The regional index adds 978,693 address records and 66,989 postal codes from the National Address Register. Postal markers are approximate. Coverage varies and some addresses are missing, particularly on Georgina Island. No individual civic records were available for the Chippewas of Georgina Island First Nation census subdivision in the selected extract.
 
@@ -28,7 +38,7 @@ The notes service accepts the visible map bounds, browser key and requested acti
 
 ## Explore the GTA
 
-[Open RateMyNeighbor](https://karanwaraich.github.io/RateMyNeighbor/). The six illustrated scenes are artistic interpretations of the featured neighbourhoods. Search a GTA street address for building outlines and amenities within one kilometre. Postal-code centres are approximate. Distances are straight-line estimates. Select a neighbourhood to read reviews or compare ratings. Review submission and reporting open the hosted review portal.
+[Open Rate My Neighborhood](https://karanwaraich.github.io/RateMyNeighbor/). The six illustrated scenes are artistic interpretations of the featured neighbourhoods. Search a GTA street address for building outlines and amenities within one kilometre. Postal-code centres are approximate. Distances are straight-line estimates. Select a neighbourhood to read reviews or compare ratings. Review submission and reporting open the hosted review portal.
 
 ## Data and deployment
 
