@@ -1,0 +1,62 @@
+{
+  "articles": [
+    {
+      "title": "City of Toronto highlights holiday activities and service updates",
+      "url": "https://www.toronto.ca/news/city-of-toronto-highlights-holiday-activities-and-service-updates/",
+      "date": "2026-12-21"
+    },
+    {
+      "title": "2026-27 Winter in Toronto",
+      "url": "https://www.toronto.ca/news/2026-27-winter-in-toronto/",
+      "date": "2026-12-18"
+    },
+    {
+      "title": "City of Toronto drives winter upgrades to keep everyone moving",
+      "url": "https://www.toronto.ca/news/city-of-toronto-drives-winter-upgrades-to-keep-everyone-moving/",
+      "date": "2026-12-18"
+    },
+    {
+      "title": "Eastern Avenue Don Valley Parkway on-ramp to temporarily close for critical work",
+      "url": "https://www.toronto.ca/news/eastern-avenue-don-valley-parkway-on-ramp-to-temporarily-close-for-critical-work/",
+      "date": "2026-12-17"
+    },
+    {
+      "title": "City of Toronto, Government of Canada, WoodGreen Community Services open 59 new homes for seniors in North York",
+      "url": "https://www.toronto.ca/news/city-of-toronto-government-of-canada-woodgreen-community-services-open-59-new-homes-for-seniors-in-north-york/",
+      "date": "2026-12-17"
+    },
+    {
+      "title": "Toronto Public Health declares mpox outbreak and urges vaccination",
+      "url": "https://www.toronto.ca/news/toronto-public-health-declares-mpox-outbreak-and-urges-vaccination/",
+      "date": "2026-12-07"
+    },
+    {
+      "title": "City of Toronto invites residents to register for winter recreation activities",
+      "url": "https://www.toronto.ca/news/city-of-toronto-invites-residents-to-register-for-winter-recreation-activities/",
+      "date": "2026-12-07"
+    },
+    {
+      "title": "City of Toronto briefing on zoning bylaw updates to support housing near transit",
+      "url": "https://www.toronto.ca/news/city-of-toronto-briefing-on-zoning-bylaw-updates-to-support-housing-near-transit/",
+      "date": "2026-12-02"
+    },
+    {
+      "title": "City of Toronto begins opening outdoor ice rinks for the skating season",
+      "url": "https://www.toronto.ca/news/city-of-toronto-begins-opening-outdoor-ice-rinks-for-the-skating-season/",
+      "date": "2026-12-02"
+    },
+    {
+      "title": "City of Toronto reopens Park Lawn Road westbound Gardiner on-ramp two months early",
+      "url": "https://www.toronto.ca/news/city-of-toronto-reopens-park-lawn-road-westbound-gardiner-on-ramp-two-months-early/",
+      "date": "2026-11-26"
+    }
+  ],
+  "prime": {
+    "date": "2026-12-23",
+    "rate": 4.95
+  },
+  "policy": {
+    "date": "2026-12-28",
+    "rate": 2.75
+  }
+}
