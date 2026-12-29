@@ -109,3 +109,5 @@ export function bindSearch(form,list,names,pick){
  }
  return hide
 }
+
+export async function postalCentre(code){return (await cached('postal'))[code]}

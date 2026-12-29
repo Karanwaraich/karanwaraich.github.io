@@ -67,3 +67,9 @@ The buyer model uses Canadian fixed-rate monthly payments, semi-annual compoundi
 Market news (#news) is a dated editorial edition in buyer.js. Review the Bank of Canada announcement, WOWA monthly report and Zolo neighbourhood windows before updating the stories. Neither these articles nor tax rates are updated by the municipal activity workflow.
 
 Map opens on Toronto and North York. Full GTA expands the view, and the Toronto shortcut returns to the initial view. Address and neighbourhood links retain their specific zoom.
+
+## Homepage news and rates
+
+City headlines link to Toronto’s news releases. Submitting a six-character Toronto postal code filters published event and filing data locally. The code stays in the browser. Up to two forthcoming events and two distinct addresses per filing type from the last 180 days appear within approximately 2 km of the postal centre. Citywide headlines are shown separately.
+
+The manual Refresh Toronto map workflow also runs briefing.py to update briefing.json from Toronto’s RSS feed and Bank of Canada Valet series V80691311 (bank prime) and V39079 (overnight target). The dates beside the rates are observation dates. Banks set their own prime. The 2027 decision calendar and December 2026 TD Economics outlook are editorial entries in briefing.js. Review those separately when new guidance is available. The forecast expires at the January decision.

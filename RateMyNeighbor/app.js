@@ -1,3 +1,4 @@
+import {briefing} from './briefing.js'
 import {calculator,news} from './buyer.js'
 import {guides} from './guides.js'
 import {bindSearch,directory,profiles} from './lookup.js'
@@ -29,6 +30,10 @@ function showPhoto(delta){
 $('#prev').onclick=()=>showPhoto(-1)
 $('#next').onclick=()=>showPhoto(1)
 showPhoto(0)
+const desk=document.createElement('section')
+desk.id='briefing'
+$('#home').append(desk)
+briefing(desk,row=>pending=row)
 function browse(){
  $('#home').hidden=true
  detail.hidden=false
