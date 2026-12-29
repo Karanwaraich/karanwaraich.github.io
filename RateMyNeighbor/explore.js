@@ -22,7 +22,7 @@ async function data(key){
  return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()
 }
 export async function explore(panel,query,link){
- panel.textContent='Loading the GTA…'
+ panel.textContent='Loading map…'
  const [{areas,centres,places,routes},[parks,greens,water],tiles,region]=await Promise.all([data('city'),data('land'),data('tiles'),data('region')])
  Object.assign(areas,region.areas)
  Object.assign(centres,region.centres)
@@ -32,7 +32,7 @@ export async function explore(panel,query,link){
  if(!panel.isConnected)return
  const names=Object.keys(areas).sort((a,b)=>Number(!!directory[b])-Number(!!directory[a])||a.length-b.length)
  const el=s=>panel.querySelector(s)
- panel.innerHTML=`<div class="exploreTop"><h2>Explore the GTA</h2>
+ panel.innerHTML=`<div class="exploreTop"><h2>Explore Toronto</h2>
  <form id="locate"><input aria-label="Address, postal code or neighbourhood" placeholder="Address, postal code or neighbourhood" autocomplete="off"><button>Search</button><div id="choices" hidden></div></form></div>
  <div id="layers">${types.map((t,i)=>`<label style="--ink:${colors[i]}"><input type="checkbox" checked>${t}</label>`).join('')}<button id="reset">Full GTA</button></div>
  <div id="activity"></div><div id="calendar"></div>
@@ -162,13 +162,17 @@ export async function explore(panel,query,link){
  function popup([k,y,x,n,info,,links]){
   L.popup().setLatLng([y,x]).setContent(`<b>${esc(n)}</b><br>${esc(info||links.map(i=>i+' '+routes[i][1]).join(' · '))}`).openOn(map)
  }
+ const torontoView=L.latLngBounds([43.625,-79.51],[43.81,-79.27])
+ let cityView=true
  function show(){
   if(!origin){
-   near.innerHTML='<small>GREATER TORONTO AREA</small><h2>25 municipalities</h2><p>Hover for a quick look. Select an area or search a home address to see nearby places.</p><p>Zoom in for more names, routes and stops.</p>'
-   for(const n of ['Toronto','Mississauga','Brampton','Markham','Oakville','Oshawa']){
+   near.innerHTML=cityView
+    ? '<small>TORONTO &amp; NORTH YORK</small><h2>Explore neighbourhoods</h2><p>Choose a neighbourhood or search a home address to see nearby places.</p><p>Use Full GTA to see the wider region.</p>'
+    : '<small>GREATER TORONTO AREA</small><h2>25 municipalities</h2><p>Hover for a quick look. Select an area or search a home address to see nearby places.</p><p>Zoom in for more names, routes and stops.</p>'
+   for(const n of cityView?['Annex','The Beaches','North Riverdale','Willowdale West','Bayview Village','High Park North']:['Toronto','Mississauga','Brampton','Markham','Oakville','Oshawa']){
     const b=document.createElement('button')
     b.textContent=n+' →'
-    b.onclick=()=>n==='Toronto'?map.fitBounds([[43.58,-79.64],[43.86,-79.11]]):select(n)
+    b.onclick=()=>n==='Toronto'?select():select(n)
     near.append(b)
    }
    return
@@ -264,7 +268,8 @@ export async function explore(panel,query,link){
   }
   near.scrollTop=0
  }
- function select(n='',pt=null,label='',isPostal=false,isCommunity=false){
+ function select(n='',pt=null,label='',isPostal=false,isCommunity=false,wide=false){
+  cityView=!wide
   community=isCommunity
   notes.reset()
   postal=isPostal
@@ -275,7 +280,7 @@ export async function explore(panel,query,link){
   pin?.remove()
   selected=n
   locationName=label
-  el(".exploreTop h2").textContent=n||(pt?"GTA address":"Explore the GTA")
+  el(".exploreTop h2").textContent=n||(pt?"GTA address":cityView?"Explore Toronto":"Explore the GTA")
   input.blur()
   origin=pt||centres[n]
   input.value=label||n
@@ -283,21 +288,21 @@ export async function explore(panel,query,link){
   if(pt){
    pin=L.marker(pt,{zIndexOffset:3000,icon:L.divIcon({className:postal?'homePin postal':'homePin',html:community?'●':postal?'≈':'⌂',iconSize:[36,36]})}).addTo(map).bindTooltip(esc(label),{permanent:true,direction:'top',offset:[0,-18],className:'pinText'})
    map.setView(pt,community?14:postal?16:16.75)
-  }else map.fitBounds(n?boundaries[n].getBounds():bounds,{padding:[12,12],maxZoom:16})
+  }else map.fitBounds(n?boundaries[n].getBounds():cityView?torontoView:bounds,{padding:[12,12],maxZoom:16})
   if(prev===map.getZoom())draw()
   show()
  }
  let homeRow
  function choose(row){
   homeRow=row.type==='home'?row:null
-  if(row.type==='city'){select();map.fitBounds([[43.58,-79.64],[43.86,-79.11]]);return}
+  if(row.type==='city'){select();return}
   if(row.type==='area')return select(row.label)
   const pt=[row.y,row.x]
   select(directory[row.info]?row.info:areaAt(pt),pt,row.label,row.type==='postal',row.type==='community')
  }
  const hide=bindSearch(el('#locate'),choices,names,choose)
  panel.onpointerdown=e=>{if(!e.target.closest('#locate'))hide()}
- el('#reset').onclick=()=>select()
+ el('#reset').onclick=()=>select('',null,'',false,false,true)
  panel.querySelectorAll('#layers input').forEach((box,k)=>box.onchange=()=>{
   active[k]=box.checked
   focused=''
