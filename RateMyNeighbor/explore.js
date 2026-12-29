@@ -1,3 +1,4 @@
+import {rememberHome} from './buyer.js'
 import {festivals} from './events.js'
 import {activity} from './activity.js'
 import {attachNotes} from './notes.js'
@@ -195,6 +196,14 @@ export async function explore(panel,query,link){
     property.rel='noopener noreferrer'
     property.href='https://www.realtor.ca/map#'+params.toString().replaceAll('+','%20')
     property.textContent='Listings near '+locationName+' on REALTOR.ca ↗'
+    if(homeRow){
+     const calc=document.createElement('a')
+     calc.className='property'
+     calc.href='#calculator'
+     calc.textContent='Estimate ownership costs →'
+     calc.onclick=()=>rememberHome(homeRow)
+     near.append(calc)
+    }
     near.append(property)
    }
    const hint=document.createElement('p')
@@ -278,7 +287,9 @@ export async function explore(panel,query,link){
   if(prev===map.getZoom())draw()
   show()
  }
+ let homeRow
  function choose(row){
+  homeRow=row.type==='home'?row:null
   if(row.type==='city'){select();map.fitBounds([[43.58,-79.64],[43.86,-79.11]]);return}
   if(row.type==='area')return select(row.label)
   const pt=[row.y,row.x]

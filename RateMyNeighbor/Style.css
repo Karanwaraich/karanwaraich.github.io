@@ -246,3 +246,52 @@ dialog .google{border:0;padding:16px}
 #cancelLogin{background:none;color:var(--text);width:100%;margin-top:6px}
 @media(max-width:800px){header{height:auto;flex-direction:column;padding:14px 0}.brand{font-size:22px}nav{gap:13px;font-size:13px;flex-wrap:wrap;justify-content:center}#account{padding:9px 12px}}
 @media(max-width:390px){.intro h1{font-size:12vw}nav{gap:9px}#account{padding:8px}}
+
+/* Home buying tools and reporting */
+nav{gap:18px}
+nav a[href="#calculator"]{border-left:1px solid var(--rule);padding-left:18px}
+.budget,.newsDesk{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(22px,4vw,70px);margin:36px 0;align-items:start}
+.eyeline{color:var(--accent);font:bold 12px/1.5 monospace;text-transform:uppercase;letter-spacing:1.4px;margin:0 0 14px}
+.inputs,.summaryBox,.newsDesk>div{min-width:0}
+.inputs label,.inputs input,.inputs select{font-size:16px}
+.inputs label{font-weight:600;font-size:14px}
+.inputs .eyeline:not(:first-child){margin-top:26px;padding-top:20px;border-top:1px solid var(--rule)}
+.entry,#street,#basis{display:flex;align-items:center;width:100%;padding:12px;margin:7px 0 0;border:1px solid #cbc9c2;background:white;border-radius:6px;height:48px}
+.entry input,.entry select{border:0;margin:0;background:white;width:100%;color:var(--text)}
+.entry small{color:#5c615e}
+.pairFields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+#findHome{position:relative}
+#homes{position:absolute;background:white;box-shadow:0 6px 24px #0002;width:100%;max-height:250px;overflow:auto;z-index:5;padding:10px}
+#homes button{display:flex;justify-content:space-between;text-align:left;gap:6px;width:100%;color:var(--text);background:white;padding:12px}
+#homes button:hover,#homes button:focus{background:#f4ede3}
+#locationInfo,.inputs p,.assumptions{font-size:14px;color:#575960;line-height:1.5;margin:10px 0 20px}
+#taxInput label:not([hidden]){display:block;margin-top:12px}
+#locationInfo a,.assumptions a,.newsDesk a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.summaryBox{background:#202331;color:#fffcf4;padding:clamp(20px,3vw,40px);border-radius:12px;position:sticky;top:14px}
+.summaryBox .eyeline{color:#ffb8a8;margin:0}
+.summaryBox output{font:normal clamp(42px,5vw,72px) Georgia;display:block;margin:8px 0}
+.costBar{display:flex;height:9px;margin:26px 0 14px;border-radius:4px;overflow:hidden}
+.costBar i,.summaryBox .amount:before{background:#f29679}
+.costBar i:nth-child(2),.summaryBox>.amount:nth-of-type(4):before{background:#7ac6c0}
+.costBar i:nth-child(3),.summaryBox>.amount:nth-of-type(5):before{background:#eaca7c}
+.costBar i:nth-child(4),.summaryBox>.amount:nth-of-type(6):before{background:#baacf4}
+.costBar i:nth-child(5),.summaryBox>.amount:nth-of-type(7):before{background:#accce7}
+.costBar i:nth-child(6),.summaryBox>.amount:nth-of-type(8):before{background:#d1d8a3}
+.summaryBox>.amount:before{content:"";width:9px;height:9px;border-radius:50%}
+.amount{display:flex;align-items:center;gap:9px;padding:7px 0;font-variant-numeric:tabular-nums}
+.amount strong{margin-left:auto}
+.loanInfo{margin-top:16px;padding-top:12px;border-top:1px solid #ffffff45;font-size:14px}
+.summaryBox p{font-size:15px;color:#e1e3ed}
+.summaryBox a{color:#ffb8a8}
+.newsDesk h2{font-size:clamp(28px,3vw,43px)}
+.newsDesk p{line-height:1.65;max-width:75ch}
+.newsDesk .leadStory{padding:clamp(20px,3vw,40px);background:#f1ece1;border-radius:10px}
+.newsDesk .tryCost{display:block;margin-top:18px;font-weight:bold}
+.localStory{grid-column:1/-1;border-top:1px solid var(--rule);padding-top:32px}
+.demand{display:grid;grid-template-columns:140px 1fr 90px 135px;align-items:center;gap:10px;border-bottom:1px solid var(--rule);padding:15px 0}
+.demand i{height:10px;background:var(--accent);display:block}
+.demand a:last-child{font-size:14px}
+@media(max-width:1020px){header{height:auto;flex-direction:column;padding:16px 0}nav{flex-wrap:wrap;justify-content:center;gap:12px}}
+@media(max-width:760px){.budget,.newsDesk{grid-template-columns:100%;margin:20px 0}.summaryBox{position:static}.demand{grid-template-columns:1fr auto}.demand div{grid-row:2}.pairFields{gap:14px 9px}.entry{padding:9px}nav{font-size:13px;gap:12px}nav a[href="#calculator"]{padding-left:0;border:0}#detail:has(.budget){padding-top:16px}}
+.amount strong{margin:0 0 0 auto;font-size:inherit;color:inherit}
+.entry select{margin:0}

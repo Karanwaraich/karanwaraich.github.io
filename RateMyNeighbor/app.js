@@ -1,3 +1,4 @@
+import {calculator,news} from './buyer.js'
 import {guides} from './guides.js'
 import {bindSearch,directory,profiles} from './lookup.js'
 import {explore} from './explore.js'
@@ -83,7 +84,13 @@ async function toolsPage(page,id){
  const panel=$('#panel')
  const title=$('#detail h1')
  try{
- if(page==='#map'||page==='#events'){
+ if(page==='#calculator'){
+  title.textContent='Mortgage & ownership costs'
+  dispose=calculator(panel,row=>pending=row)
+ }else if(page==='#news'){
+  title.textContent='Market news'
+  news(panel)
+ }else if(page==='#map'||page==='#events'){
   title.remove()
   const query=pending
   pending=''
@@ -132,7 +139,7 @@ async function route(){
   input.value=''
   list.hidden=true
   window.scrollTo(0,0)
-  if(['#events','#compare','#map'].includes(location.hash)){
+  if(['#calculator','#news','#events','#compare','#map'].includes(location.hash)){
     $('#home').hidden=true
     detail.hidden=false
     return toolsPage(location.hash,id)

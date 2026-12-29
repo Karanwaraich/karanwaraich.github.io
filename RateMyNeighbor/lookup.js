@@ -76,7 +76,8 @@ export function bindSearch(form,list,names,pick){
   list.hidden=false
   list.textContent='Searching…'
   try{
-   const rows=await lookup(raw,names,form.id==='search')
+   const matches=await lookup(raw,names,form.id==='search')
+   const rows=form.id==='findHome'?matches.filter(r=>r.type==='home'):matches
    if(id!==seq)return
    function go(row){hide();pick(row)}
    if(submit&&rows.length&&(rows.length===1||rows[0].exact&&!rows[1].exact))return go(rows[0])

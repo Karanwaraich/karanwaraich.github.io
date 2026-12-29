@@ -57,3 +57,11 @@ To update, open [Refresh Toronto map](https://github.com/Karanwaraich/karanwarai
 Choose Events in the navigation for a direct link to #events, or enable Festivals & Events in Map. Choose a date window or Free only, then pick a listing in view or a pink pin. Counts on pink pins group listings at one location. Dates use Toronto time and include today. The City’s [Festivals & Events calendar](https://open.toronto.ca/dataset/festivals-events/) supplies approved listings and venue coordinates under the Open Government Licence – Toronto. Unmapped events are omitted. Confirm availability, admission conditions and times with organizers.
 
 The same manual Refresh Toronto map workflow runs events.py and updates events.json alongside the permit data. Past dates disappear automatically. New listings, cancellations and schedule changes depend on a refresh. The displayed date is the import date. A bundled copy is used if the public feed is unavailable.
+
+## Home costs and market news
+
+Open #calculator directly or follow Estimate ownership costs from an address card on Map. Address selection stays in memory. The purchase price must be entered for a selected property. REALTOR.ca opens nearby listings and supplies no valuation or sale history to the calculator.
+
+The buyer model uses Canadian fixed-rate monthly payments, semi-annual compounding, standard insured purchases up to 25 years, and uninsured terms up to 30 years. Default insurance premiums are financed and Ontario premium tax is separate. The estimate excludes other closing costs. Toronto uses the [2026 combined residential rate](https://www.toronto.ca/services-payments/property-taxes-utilities/property-tax/property-tax-rates-and-fees/) of 0.767311% against a price proxy or entered assessment. A tax bill overrides the estimate. Other municipalities require an annual tax amount. Check assumptions against the linked FCAC and CMHC sources when updating mortgage.js.
+
+Market news (#news) is a dated editorial edition in buyer.js. Review the Bank of Canada announcement, WOWA monthly report and Zolo neighbourhood windows before updating the stories. Neither these articles nor tax rates are updated by the municipal activity workflow.
