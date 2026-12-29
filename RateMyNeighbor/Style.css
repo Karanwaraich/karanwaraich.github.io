@@ -320,3 +320,12 @@ nav a[href="#calculator"]{border-left:1px solid var(--rule);padding-left:18px}
 #observations small{color:var(--paper)}
 #outlook a{font-size:13px}
 @media(max-width:880px){.briefGrid,.rateDesk{grid-template-columns:1fr}#observations{justify-content:flex-start;gap:30px}.briefLink h3{font-size:21px}}
+.scoreline,.scoreline span{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.scoreline{justify-content:space-between}
+.scoreline strong,.accessStats strong{margin:0;color:#155b4e;font-size:20px}
+.accessStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:12px;padding:18px 0;margin:12px 0;border-block:1px solid #d4cfc4;font-size:14px}
+.accessStats strong{margin-top:6px}
+.guide details p{font:16px/1.55 Arial,sans-serif!important}
+.guide summary{font-weight:bold;font-size:14px}
+#directory a{display:flex;justify-content:space-between;gap:8px}
+#directory small{white-space:nowrap;color:#155b4e;font-weight:bold}

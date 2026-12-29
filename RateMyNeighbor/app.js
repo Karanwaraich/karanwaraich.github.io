@@ -1,3 +1,5 @@
+import {access} from './access.js'
+import {reviewsByArea} from './areaReviews.js'
 import {briefing} from './briefing.js'
 import {calculator,news} from './buyer.js'
 import {guides} from './guides.js'
@@ -38,23 +40,37 @@ function browse(){
  $('#home').hidden=true
  detail.hidden=false
  detail.innerHTML=`<a href="./">← Home</a><h1>Neighbourhoods</h1>
- <p>Toronto &amp; North York · <a href="#map">View the full GTA map →</a></p>
+ <p>Toronto &amp; North York · Editorial access ratings out of 5 · <a href="#map">View the full GTA map →</a></p>
  <input id="filter" type="search" placeholder="Filter by name" aria-label="Filter neighbourhoods">
  <div id="directory"></div>`
  const filter=$('#filter')
  function render(){
   const matches=focus.filter(n=>n.toLowerCase().includes(filter.value.trim().toLowerCase()))
-  $('#directory').innerHTML=matches.map(n=>`<a href="${link(n)}">${n} →</a>`).join('')||'No neighbourhoods found.'
+  $('#directory').innerHTML=matches.map(n=>`<a href="${link(n)}">${n} <small>★ ${access[n][0].toFixed(1)} →</small></a>`).join('')||'No neighbourhoods found.'
  }
  filter.oninput=render
  render()
 }
+function rating(name){
+ const [score,count]=access[name]
+ return '★ '+score.toFixed(1)+' / 5'+(count<10?' · limited data':'')
+}
 function guide(name){
- if(!Object.hasOwn(guides,name))return ''
- const [review,share,type,transit]=guides[name]
- return `<section class="guide"><b>Editorial review</b><p>${review}</p>
- <p>In 2021, ${share}% of occupied homes were ${type}. Public transit was the main way to work for ${transit}% of commuters.</p>
- <small>Local guide based on <a href="https://www.openstreetmap.org/search?query=${encodeURIComponent(name+', Toronto, Ontario')}">OpenStreetMap</a> and <a href="https://open.toronto.ca/dataset/neighbourhood-profiles/">City of Toronto neighbourhood profiles</a>. Commute figures reflect pandemic conditions.</small></section>`
+ const [,count,...shares]=access[name]
+ const [review,share,type,transit]=guides[name]||[reviewsByArea[name]]
+ const categories=['Transit · 400 m','Park · 500 m','School · 800 m','Groceries · 1 km']
+ const coverage=count?count.toLocaleString('en-CA')+' mapped postal centres':'One map centre only · no postal samples'
+ return `<section class="guide">
+ <div class="scoreline"><b>Editorial review · December 2026</b><span>Local access <strong>${rating(name)}</strong></span></div>
+ <p>${review}</p>
+ ${share?`<p>In 2021, ${share}% of occupied homes were ${type}. Public transit was the main way to work for ${transit}% of commuters.</p>`:''}
+ <small>${coverage}. ${count<10?'Limited coverage makes this estimate unsuitable for comparing communities. ':''}${count?'Share within each distance of a mapped location.':'These results describe the centre point alone.'}</small>
+ <div class="accessStats">${categories.map((c,i)=>`<div>${c}<strong>${count?shares[i]+'%':shares[i]?'Mapped nearby':'No match'}</strong></div>`).join('')}</div>
+ <details><summary>How we rated local access</summary>
+ <p>We start at 1 out of 5. Each category adds up to one point. Half comes from the share of sampled points within the distance shown and half from the share within half that distance. We round the final score to one decimal.</p>
+ <p>Distances are straight lines from approximate postal centres. Stops count regardless of frequency. Park points can differ from entrances. Grocery and regional listings are incomplete. Postal centres have equal weight regardless of population. This measures mapped convenience only. Resident opinions, safety and affordability are separate.</p>
+ <small>December 2026 map data · <a href="https://open.toronto.ca/">Toronto Open Data</a> (TTC, schools, parks and DineSafe) · <a href="https://www.openstreetmap.org/search?query=${encodeURIComponent(name+', Ontario')}">OpenStreetMap</a> · Statistics Canada National Address Register${share?' · <a href="https://open.toronto.ca/dataset/neighbourhood-profiles/">Toronto neighbourhood profiles</a> (pandemic-era commuting)':''}</small>
+ </details></section>`
 }
 const input=$('#search input'), list=$('#matches')
 const closeSearch=bindSearch($('#search'),list,focus,row=>{
@@ -120,7 +136,7 @@ async function toolsPage(page,id){
    try{
     const rows=await Promise.all(pair.map(reviews))
     if(seq!==request)return
-    out.innerHTML='<table><tr><th>Reviews</th>'+pair.map((n,i)=>`<th><a href="${link(n)}">${n} (${rows[i].length}) →</a></th>`).join('')+'</tr>'+metrics.map((m,i)=>`<tr><th>${m}</th>${rows.map(r=>'<td>'+average(r,i)+'</td>').join('')}</tr>`).join('')+'</table>'
+    out.innerHTML='<table><tr><th>Neighbourhood</th>'+pair.map((n,i)=>`<th><a href="${link(n)}">${n} →</a></th>`).join('')+'</tr><tr><th>Editorial access</th>'+pair.map(n=>'<td>'+rating(n)+'</td>').join('')+'</tr><tr><th>Resident reviews</th>'+rows.map(r=>'<td>'+r.length+'</td>').join('')+'</tr>'+metrics.map((m,i)=>`<tr><th>${m}</th>${rows.map(r=>'<td>'+average(r,i)+'</td>').join('')}</tr>`).join('')+'</table>'
    }catch{out.textContent='Could not load ratings.'}
   }
   panel.onchange()
@@ -153,15 +169,16 @@ async function route(){
   if(!name)return
   sessionStorage.area=name
 
-  detail.innerHTML=`<a href="./">← Home</a><p>${directory[name]||'Toronto'} · Ontario</p><h1>${name}</h1><a id="local" href="#map">Explore on map →</a> · <a href="#compare">Compare with another neighbourhood →</a>${guide(name)}${note}<div id="reviews">Loading reviews…</div>`
+  detail.innerHTML=`<a href="./">← Home</a><p>${directory[name]||'Toronto'} · Ontario</p><h1>${name}</h1><a id="local" href="#map">Explore on map →</a> · <a href="#compare">Compare with another neighbourhood →</a>${guide(name)}<div id="reviews">Loading reviews…</div>`
   try{
     $('#local').onclick=()=>pending=name
     const rows=await reviews(name)
     if(id!==version)return
     const avg=i=>average(rows,i)
-    $('#reviews').innerHTML=`<div class="grid">${metrics.map((m,i)=>`<div>${m}<strong>★ ${avg(i)} / 5</strong></div>`).join('')}</div>
-    <div class="row"><h2>${rows.length} review${rows.length===1?'':'s'}</h2><button id="write">Write a review</button></div>
-    ${rows.length?'':'<p>Be the first to share your experience here.</p>'}`
+    $('#reviews').innerHTML=`
+    ${rows.length?note+`<div class="grid">${metrics.map((m,i)=>`<div>${m}<strong>★ ${avg(i)} / 5</strong></div>`).join('')}</div>`:''}
+    <div class="row"><h2>1 editorial review${rows.length?' · '+rows.length+' resident review'+(rows.length===1?'':'s'):''}</h2><button id="write">Write a review</button></div>
+    ${rows.length?'':'<p>Live here? Add your experience and rate the neighbourhood.</p>'}`
     $('#write').onclick=openPortal
     for(const row of rows){
       const article=document.createElement('article')

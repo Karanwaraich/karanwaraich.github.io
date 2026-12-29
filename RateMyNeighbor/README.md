@@ -4,7 +4,7 @@ The homepage and Explore directory feature 96 neighbourhoods in the former Toron
 
 ## Editorial reviews and photography
 
-Each featured profile has an original editorial review in `guides.js`. Local observations draw on mapped streets, parks and transit. Check routes against [OpenStreetMap](https://www.openstreetmap.org/) and local schedules. These entries have no stars, authors posing as residents or votes. Only resident submissions affect ratings.
+Each featured profile has an original editorial review in `guides.js`. Local observations draw on mapped streets, parks and transit. Check routes against [OpenStreetMap](https://www.openstreetmap.org/) and local schedules. Only resident submissions affect community ratings.
 
 Housing mix and commuting figures come from [Toronto’s 2021 Neighbourhood Profiles](https://open.toronto.ca/dataset/neighbourhood-profiles/). Match on neighbourhood number, divide the largest structural housing category by occupied private dwellings and public transit commuters by all commuters in the main mode table. Round to whole percentages. Pandemic-era commute data may differ from current patterns.
 
@@ -73,3 +73,9 @@ Map opens on Toronto and North York. Full GTA expands the view, and the Toronto 
 City headlines link to Toronto’s news releases. Submitting a six-character Toronto postal code filters published event and filing data locally. The code stays in the browser. Up to two forthcoming events and two distinct addresses per filing type from the last 180 days appear within approximately 2 km of the postal centre. Citywide headlines are shown separately.
 
 The manual Refresh Toronto map workflow also runs briefing.py to update briefing.json from Toronto’s RSS feed and Bank of Canada Valet series V80691311 (bank prime) and V39079 (overnight target). The dates beside the rates are observation dates. Banks set their own prime. The 2027 decision calendar and December 2026 TD Economics outlook are editorial entries in briefing.js. Review those separately when new guidance is available. The forecast expires at the January decision.
+
+## Editorial access ratings
+
+Each of the 184 profiles has one editorial review. The 96 featured guides use guides.js, and the other 88 use areaReviews.js. Scores are computed separately from the resident database. Run python access.py in the source checkout with NumPy, SciPy and Shapely 2 to rebuild access.js after changing the underlying map data.
+
+For each distinct postal centre within an area, measure straight-line proximity to transit (400 m), parks (500 m), schools (800 m) and mapped groceries (1 km). Each category contributes half the fraction within its threshold plus half the fraction within half that threshold. Add one and round once to one decimal. Counts below ten are flagged. If no postal centre exists the single map centre is marked explicitly. Listings are incomplete, especially for rural areas. This is a geographic convenience measure, not a measure of safety or community quality.
