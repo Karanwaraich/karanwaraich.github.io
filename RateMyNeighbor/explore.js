@@ -1,3 +1,4 @@
+import {report} from './discover.js'
 import {safetyData,population,policeLayer} from './safety.js'
 import {rememberHome} from './buyer.js'
 import {festivals} from './events.js'
@@ -194,6 +195,7 @@ export async function explore(panel,query,link){
  }
  const torontoView=L.latLngBounds([43.625,-79.51],[43.81,-79.27])
  let cityView=true
+ let radius=1000,ring
  function show(){
   if(!origin&&crimeOn()){
    near.innerHTML='<small>TORONTO POLICE SERVICE</small><h2>'+esc(police.select.value)+'</h2><p>Choose a neighbourhood for its report count and population. Darker shading means more reports per 1,000 residents.</p><p>Totals cover '+tps.start+' to '+tps.end+'. Grey areas are outside Toronto.</p>'
@@ -211,14 +213,14 @@ export async function explore(panel,query,link){
    }
    return
   }
-  const arr=locationName?places.filter(p=>map.distance(origin,[p[1],p[2]])<=1000):byArea[selected]
+  const arr=locationName?places.filter(p=>map.distance(origin,[p[1],p[2]])<=radius):byArea[selected]
   const dist=p=>map.distance(origin,[p[1],p[2]])
   arr.sort((a,b)=>dist(a)-dist(b))
-  near.innerHTML=`<small>${community?'COMMUNITY MARKER':postal?'APPROXIMATE POSTAL AREA':locationName?'WITHIN 1 KM':directory[selected]?'REGIONAL AREA':'NEIGHBOURHOOD'}</small><h2>${esc(locationName||selected)}</h2>
+  near.innerHTML=`<small>${community?'COMMUNITY MARKER':postal?'APPROXIMATE POSTAL AREA':locationName?'NEAR THIS ADDRESS':directory[selected]?'REGIONAL AREA':'NEIGHBOURHOOD'}</small><h2>${esc(locationName||selected)}</h2>
    ${population(tps,selected)?`<p class="popLine">${population(tps,selected)}</p>`:''}
    ${crimeOn()?`<p class="crimeSummary">${police.description(selected)}</p>`:''}
    ${selected?`<a href="${link(selected)}">${esc(selected)} · Reviews →</a>`:''}
-   <p>${community?'Within 1 km of this community marker. Reviews cover the municipality.':postal?'Within 1 km of the postal centre. Enter a street address to locate a home.':locationName?'Straight-line distances from this address':'Distances from a central point in the area'}</p>`
+   <p>${community?'Distances from this community marker. Reviews cover the municipality.':postal?'Distances from the postal centre. Enter a street address to locate a home.':locationName?'Straight-line distances from this address':'Distances from a central point in the area'}</p>`
   if(locationName){
    const controls=document.createElement('div')
    controls.className='locationTools'
@@ -227,6 +229,22 @@ export async function explore(panel,query,link){
    controls.lastChild.disabled=!selected
    controls.lastChild.onclick=()=>map.fitBounds(boundaries[selected].getBounds(),{padding:[15,15]})
    near.append(controls)
+   if(!community){
+    const options=document.createElement('div')
+    options.className='reach'
+    options.innerHTML='<label>Nearby radius<select aria-label="Nearby radius"><option value="500">500 m</option><option value="1000">1 km</option><option value="2000">2 km</option></select></label><button>View printable report →</button>'
+    const selectRadius=options.querySelector('select')
+    selectRadius.value=radius
+    selectRadius.onchange=()=>{
+     radius=Number(selectRadius.value)
+     ring?.remove()
+     ring=L.circle(origin,{interactive:false,radius,color:'#244faf',dashArray:'6 6',weight:2,fillOpacity:.035}).addTo(map)
+     map.fitBounds(ring.getBounds(),{padding:[12,12]})
+     show()
+    }
+    options.querySelector('button').onclick=()=>report(locationName,selected,arr,dist,radius,tps)
+    near.append(options)
+   }
    if(!postal&&!community){
     const [lat,lng]=origin
     const params=new URLSearchParams({ZoomLevel:18,Center:lat+','+lng,LatitudeMax:lat+.0016,LatitudeMin:lat-.0016,LongitudeMax:lng+.002,LongitudeMin:lng-.002,GeoName:locationName+', '+(directory[selected]?selected:'Toronto')+', ON',PropertyTypeGroupID:1,TransactionTypeId:2})
@@ -305,6 +323,8 @@ export async function explore(panel,query,link){
   near.scrollTop=0
  }
  function select(n='',pt=null,label='',isPostal=false,isCommunity=false,wide=false){
+  ring?.remove()
+  radius=1000
   cityView=!wide
   community=isCommunity
   notes.reset()

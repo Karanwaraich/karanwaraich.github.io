@@ -85,3 +85,9 @@ For each distinct postal centre within an area, measure straight-line proximity 
 Open Map and choose Places, Permits, Events or Crime. Click the active tab to close it. Permit popups show one filing per page. Crime colours show counts per 1,000 projected residents for one selected category, rounded to one decimal. Select a Toronto neighbourhood for the count, period and population. The layer covers all 158 Toronto neighbourhoods. No TPS coverage is inferred elsewhere.
 
 The manual Toronto workflow runs safety.py. It groups [Toronto Police Service year-to-date data](https://www.arcgis.com/home/item.html?id=cd594c082591479887f54eef41394b36) by neighbourhood and category using COUNT_ and the reported dates. No incident coordinates are stored. Unassigned records are excluded. The newest complete POPULATION field in [TPS neighbourhood crime rates](https://www.arcgis.com/home/item.html?id=ea0cfecdb1de416884e6b0bf08a9e195) provides Environics Analytics projections. Data contains information licensed under the [Open Government Licence – Ontario](https://www.ontario.ca/page/open-government-licence-ontario). Reporting patterns, visitor traffic, population estimates and small numbers affect interpretation. These data do not determine personal risk or editorial ratings.
+
+## Discovery and reports
+
+Use #finder to rank featured neighbourhoods by average postal-centre coverage across selected amenities. Ties use editorial access, then area name. The shortlist uses browser storage on this device only. Clearing site data removes it.
+
+Select an address or postal code on Map to change the nearby radius (500 m, 1 km or 2 km). The ring and report use direct distance, independent of the map viewport. The printable report includes nearby counts, nearest matches, the local guide and available neighbourhood-wide police counts. Use the browser print dialogue to save a PDF. School locations do not establish catchments.

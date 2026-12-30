@@ -1,3 +1,4 @@
+import {finder} from './discover.js'
 import {safetyData,population} from './safety.js'
 import {access} from './access.js'
 import {reviewsByArea} from './areaReviews.js'
@@ -6,7 +7,7 @@ import {calculator,news} from './buyer.js'
 import {guides} from './guides.js'
 import {bindSearch,directory,profiles} from './lookup.js'
 import {explore} from './explore.js'
-let dispose, pending=''
+let dispose, pending='', savedPair
 const $ = s=>document.querySelector(s)
 const areas=await fetch('./areas.json').then(r=>r.json())
 Object.assign(areas,profiles)
@@ -41,7 +42,7 @@ function browse(){
  $('#home').hidden=true
  detail.hidden=false
  detail.innerHTML=`<a href="./">← Home</a><h1>Neighbourhoods</h1>
- <p>Toronto &amp; North York · Editorial access ratings out of 5 · <a href="#map">View the full GTA map →</a></p>
+ <p>Toronto &amp; North York · <a href="#finder">Find a match &amp; view shortlist →</a> · <a href="#map">View the full GTA map →</a></p>
  <input id="filter" type="search" placeholder="Filter by name" aria-label="Filter neighbourhoods">
  <div id="directory"></div>`
  const filter=$('#filter')
@@ -124,9 +125,11 @@ async function toolsPage(page,id){
   else cleanup?.()
  }else if(page==='#compare'){
   title.textContent='Compare neighbourhoods'
-  const first=names.includes(sessionStorage.area)?sessionStorage.area:'Annex'
+  const first=savedPair?.[0]||(names.includes(sessionStorage.area)?sessionStorage.area:'Annex')
+  const second=savedPair?.[1]||(first==='The Beaches'?'Annex':'The Beaches')
+  savedPair=null
   const select=n=>`<select aria-label="Neighbourhood">${names.map(x=>`<option ${x===n?'selected':''}>${x}</option>`).join('')}</select>`
-  panel.innerHTML=note+'<div class="pair">'+select(first)+select(first==='The Beaches'?'Annex':'The Beaches')+'</div><div id="results"></div>'
+  panel.innerHTML='<p>Percentages show the share of sampled points near each amenity. See each profile for coverage limits.</p>'+note+'<div class="pair">'+select(first)+select(second)+'</div><div id="results"></div>'
   let request=0
   panel.onchange=async()=>{
    const seq=++request
@@ -137,7 +140,7 @@ async function toolsPage(page,id){
    try{
     const rows=await Promise.all(pair.map(reviews))
     if(seq!==request)return
-    out.innerHTML='<table><tr><th>Neighbourhood</th>'+pair.map((n,i)=>`<th><a href="${link(n)}">${n} →</a></th>`).join('')+'</tr><tr><th>Editorial access</th>'+pair.map(n=>'<td>'+rating(n)+'</td>').join('')+'</tr><tr><th>Resident reviews</th>'+rows.map(r=>'<td>'+r.length+'</td>').join('')+'</tr>'+metrics.map((m,i)=>`<tr><th>${m}</th>${rows.map(r=>'<td>'+average(r,i)+'</td>').join('')}</tr>`).join('')+'</table>'
+    out.innerHTML='<table><tr><th>Neighbourhood</th>'+pair.map((n,i)=>`<th><a href="${link(n)}">${n} →</a></th>`).join('')+'</tr><tr><th>Editorial access</th>'+pair.map(n=>'<td>'+rating(n)+'</td>').join('')+'</tr>'+['Transit · 400 m','Parks · 500 m','Schools · 800 m','Groceries · 1 km'].map((label,i)=>'<tr><th>'+label+'</th>'+pair.map(n=>'<td>'+access[n][2+i]+'%</td>').join('')+'</tr>').join('')+'<tr><th>Resident reviews</th>'+rows.map(r=>'<td>'+r.length+'</td>').join('')+'</tr>'+metrics.map((m,i)=>`<tr><th>${m}</th>${rows.map(r=>'<td>'+average(r,i)+'</td>').join('')}</tr>`).join('')+'</table>'
    }catch{out.textContent='Could not load ratings.'}
   }
   panel.onchange()
@@ -165,6 +168,12 @@ async function route(){
     $('#home').hidden=true
     detail.hidden=false
     return toolsPage(location.hash,id)
+  }
+  if(location.hash==='#finder'){
+    $('#home').hidden=true
+    detail.hidden=false
+    detail.innerHTML='<a href="#browse">← All neighbourhoods</a><div id="finder"></div>'
+    return finder($('#finder'),focus,link,pair=>savedPair=pair)
   }
   if(location.hash==='#browse')return browse()
   if(!name)return
