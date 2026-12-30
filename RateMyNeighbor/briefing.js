@@ -3,7 +3,7 @@ const root='https://raw.githubusercontent.com/Karanwaraich/karanwaraich.github.i
 const dates=['01-27','03-03','04-28','06-02','07-21','09-08','10-27','12-08'].map(d=>'2027-'+d)
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Toronto'}).format(new Date())
 const pretty=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'UTC',month:'short',day:'numeric',year:'numeric'})
-async function data(file){
+export async function data(file){
  async function get(path){
   const r=await fetch(path+file,{referrerPolicy:'no-referrer',signal:AbortSignal.timeout(9000)})
   if(!r.ok)throw Error('Missing feed')

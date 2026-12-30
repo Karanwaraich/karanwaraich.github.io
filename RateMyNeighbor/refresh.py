@@ -16,7 +16,7 @@ def addresses():
     for digit in range(1,10):
         path = root / 'geo' / f'{digit}.bin'
         with gzip.open(path if path.exists() else path.with_suffix('.gz')) as stream:
-            for label, _, lat, lon in json.load(stream):
+            for label, _, lat, lon, *_ in json.load(stream):
                 key = normalize(label)
                 point = (lat,lon)
                 if index.setdefault(key,point) != point:

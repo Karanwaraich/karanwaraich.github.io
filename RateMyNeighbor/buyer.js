@@ -60,7 +60,7 @@ export function calculator(panel,openMap){
  function setHome(row){
   address=row
   const city=row?(Object.hasOwn(directory,row.info)?row.info:'Toronto'):'Toronto'
-  $('street').value=row?row.label+', '+city:''
+  $('street').value=row?[row.label,city,row.postcode].filter(Boolean).join(', '):''
   const info=$('locationInfo')
   info.textContent=row?'Enter the asking price or your offer. ':'Example for Toronto. Select an address to change location.'
   if(row){

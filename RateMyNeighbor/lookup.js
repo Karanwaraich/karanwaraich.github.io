@@ -17,6 +17,30 @@ async function load(key){
  if(!r.ok)throw Error('Could not load addresses')
  return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()
 }
+// Bounded prefix edit distance, including transposed letters. Never change a house number.
+function typo(term,value){
+ if(term.length<4)return Infinity
+ const limit=term.length<6?1:term.length<10?2:3
+ if(value.length<term.length-limit)return Infinity
+ const width=Math.min(value.length,term.length+limit)
+ let older,prev=Array.from({length:width+1},(_,j)=>j)
+ for(let i=1;i<=term.length;i++){
+  const row=[i]
+  for(let j=1;j<=width;j++){
+   row[j]=Math.min(row[j-1]+1,prev[j]+1,prev[j-1]+Number(term[i-1]!==value[j-1]))
+   if(i>1&&j>1&&term[i-1]===value[j-2]&&term[i-2]===value[j-1])row[j]=Math.min(row[j],older[j-2]+1)
+  }
+  if(Math.min(...row)>limit)return Infinity
+  older=prev
+  prev=row
+ }
+ const score=Math.min(...prev)
+ return score<=limit?score:Infinity
+}
+function suggestions(rows,term,value){
+ return rows.map(row=>({...row,edits:typo(term,value(row))})).filter(row=>Number.isFinite(row.edits))
+  .sort((a,b)=>a.edits-b.edits||a.label.length-b.label.length||a.label.localeCompare(b.label)).slice(0,5)
+}
 async function lookup(raw,names,local){
  const q=raw.trim().replace(/^(?:(?:apt|unit|suite)\.?\s*|#)\w+[,\s-]+/i,'').replace(/^\d+\s*-\s*(?=\d)/,'')
  const code=clean(q).toUpperCase()
@@ -40,16 +64,19 @@ async function lookup(raw,names,local){
   const jobs=[]
   if(!city||!directory[city])jobs.push(cached(number[0]))
   if(!local&&(!city||directory[city]))jobs.push(cached('addr'+Number(number)%64))
-  const matches=[]
+  const matches=[],others=[]
   for(const rows of await Promise.all(jobs)){
-   for(const [label,info,y,x] of rows){
+   for(const [label,info,y,x,postcode] of rows){
     if(local&&!['former Toronto','North York','East York','Toronto'].includes(info))continue
     if(!label.startsWith(number)||/\d/.test(label[number.length]||''))continue
     if(city&&city!=='Toronto'&&info!==city)continue
     const value=street(label)
-    if(value.startsWith(term))matches.push({label,info,y,x,type:'home',exact:value===term})
+    const row={label,info,y,x,postcode,type:'home',exact:value===term}
+    if(value.startsWith(term))matches.push(row)
+    else if(term.length>=number.length+4)others.push(row)
    }
   }
+  if(!matches.length)return suggestions(others,term.slice(number.length),r=>street(r.label).slice(number.length))
   return matches.sort((a,b)=>b.exact-a.exact||a.label.localeCompare(b.label)).slice(0,12)
  }
  const term=clean(q)
@@ -59,7 +86,8 @@ async function lookup(raw,names,local){
  }
  if('northyork'.startsWith(term))rows.push({label:'North York',info:'North York Centre',type:'community',y:43.7674,x:-79.4139,exact:term==='northyork'})
  if('toronto'.startsWith(term))rows.push({label:'Toronto',info:'City map',type:'city',exact:term==='toronto'})
- return rows.filter(r=>r.exact||clean(r.label).includes(term)).sort((a,b)=>b.exact-a.exact||Number(b.type==='area')-Number(a.type==='area')).slice(0,12)
+ const found=rows.filter(r=>r.exact||clean(r.label).includes(term)).sort((a,b)=>b.exact-a.exact||Number(b.type==='area')-Number(a.type==='area')).slice(0,12)
+ return found.length?found:suggestions(rows,term,r=>clean(r.label))
 }
 export function bindSearch(form,list,names,pick){
  const input=form.querySelector('input')
@@ -79,17 +107,29 @@ export function bindSearch(form,list,names,pick){
    const matches=await lookup(raw,names,form.id==='search')
    const rows=form.id==='findHome'?matches.filter(r=>r.type==='home'):matches
    if(id!==seq)return
-   function go(row){hide();pick(row)}
-   if(submit&&rows.length&&(rows.length===1||rows[0].exact&&!rows[1].exact))return go(rows[0])
+   function go(row){hide();input.value=[row.label,row.postcode].filter(Boolean).join(", ");pick(row)}
+   if(submit&&rows.length&&!rows[0].edits&&(rows.length===1||rows[0].exact&&!rows[1].exact))return go(rows[0])
    list.textContent=rows.length?'':/^[ml]\d/i.test(raw)?'Postal code unavailable. Try a GTA street address.':'No match. Try a house number and street, e.g. 100 Queen St W.'
    if(!rows.length&&form.id==='search')list.innerHTML='No local match. <a href="#map">Search the full GTA map →</a>'
+   if(rows[0]?.edits){
+    const header=document.createElement('div')
+    header.className='suggestHeader'
+    header.textContent='Did you mean…'
+    list.append(header)
+   }
    for(const row of rows){
     const b=document.createElement('button')
     b.type='button'
-    b.textContent=row.label
+    const title=document.createElement('span')
+    title.textContent=row.label
+    b.append(title)
     const hint=document.createElement('small')
-    hint.textContent=row.type==='postal'?'Postal area · '+row.info:row.info
-    b.append(hint)
+    const location=row.info==='former Toronto'?'Toronto':row.info
+    hint.textContent=row.type==='postal'?'Postal centre · '+location:location
+    title.append(hint)
+    const tag=document.createElement('span')
+    tag.textContent=row.postcode||({home:'Address',postal:'Postal code',area:'Area',community:'Community',city:'Map'})[row.type]
+    b.append(tag)
     b.onclick=()=>go(row)
     list.append(b)
    }

@@ -93,3 +93,13 @@ Use #finder to rank featured neighbourhoods by average postal-centre coverage ac
 Select an address or postal code on Map to change the nearby radius (500 m, 1 km or 2 km). The ring and report use direct distance, independent of the map viewport. The printable report includes nearby counts, nearest matches, the local guide and available neighbourhood-wide police counts. Use the browser print dialogue to save a PDF. School locations do not establish catchments.
 
 KnowMyNeighbourhood retains the previous public URLs and account records. Profiles use written perspectives and measured amenity coverage. Legacy numeric scores and votes are excluded from display and API results.
+
+## Address reports and search
+
+Select a street address for a printable report with an interactive map. A postal search uses an approximate centre. Distances are direct measurements to mapped points. Changing the radius updates nearby results. Place buttons locate the closest matches. The pros and checks use the same published distance thresholds as the area finder. They do not establish attendance boundaries, walking access or service frequency.
+
+City filings use normalized street text for address matches, with other records listed separately by proximity. Verify unit details and outstanding work with the City. Toronto Police counts cover the entire neighbourhood and may overlap. Where available, the report includes housing and commuting context, postal-centre access, upcoming events, aggregate market history, interest rates and news. Toronto-only data is labelled outside the city.
+
+Market history is a manual snapshot in discover.js. Check [WOWA](https://wowa.ca/toronto-housing-market) for November 2026 GTA listing and property days and [Zolo](https://www.zolo.ca/toronto-real-estate/trends) for December 2025 and 2026 price bands. Local Zolo snapshots cover The Beaches, Annex and Willowdale East. Other Toronto reports use citywide data. No property-level MLS history is inferred. Update the dates, values and coverage together.
+
+Civic records can include an optional fifth field from Statistics Canada’s December 2026 National Address Register. Search displays a postal code only when the normalized street address and municipality yield one distinct code. Spelling suggestions retain the house number and require explicit selection. Test with “19 es”, “19 esotril” and a postal code, then check changing the radius, opening a nearby location and printing.

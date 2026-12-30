@@ -38,10 +38,12 @@ export async function explore(panel,query,link){
  const el=s=>panel.querySelector(s)
  panel.innerHTML=`<div class="exploreTop"><h2>Explore Toronto</h2>
  <form id="locate"><input aria-label="Address, postal code or neighbourhood" placeholder="Address, postal code or neighbourhood" autocomplete="off"><button>Search</button><div id="choices" hidden></div></form></div>
+ <div id="addressLead" hidden></div>
  <div id="mapModes"><button data-mode="layers">Places</button><button data-mode="activity">Permits</button><button data-mode="calendar">Events</button><button data-mode="crime">Crime</button><button id="reset">Full GTA</button></div>
  <div id="layers" hidden>${types.map((t,i)=>`<label style="--ink:${colors[i]}"><input type="checkbox" checked>${t}</label>`).join('')}</div>
  <div id="activity" hidden></div><div id="calendar" hidden></div><div id="crime" hidden></div>
  <div class="atlasGrid"><div id="city" aria-label="Interactive GTA map"></div><aside id="near"></aside></div>
+ <div id="propertyReport" hidden></div>
  <p class="sources">Regional streets, buildings and amenities © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Regional stops show locations only. City of Toronto Open Data · Postal locations adapted from Statistics Canada, National Address Register, Dec 2026 · Straight-line distances · School locations do not determine attendance boundaries. Grocery listings are partial matches from DineSafe inspections. TTC scheduled routes, Dec 20, 2026 – Jan 2, 2027. <a href="https://www.ttc.ca/routes-and-schedules">Check current service ↗</a></p>`
  const map=L.map(el('#city'),{zoomSnap:.25,minZoom:6,maxZoom:18,zoomAnimation:false,attributionControl:true})
  map.attributionControl.setPrefix(false)
@@ -197,6 +199,11 @@ export async function explore(panel,query,link){
  let cityView=true
  let radius=1000,ring
  function show(){
+  const lead=el('#addressLead'),body=el('#propertyReport')
+  lead.hidden=body.hidden=!locationName||community
+  panel.classList.toggle('hasReport',!lead.hidden)
+  lead.replaceChildren()
+  body.replaceChildren()
   if(!origin&&crimeOn()){
    near.innerHTML='<small>TORONTO POLICE SERVICE</small><h2>'+esc(police.select.value)+'</h2><p>Choose a neighbourhood for its report count and population. Darker shading means more reports per 1,000 residents.</p><p>Totals cover '+tps.start+' to '+tps.end+'. Grey areas are outside Toronto.</p>'
    return
@@ -232,7 +239,7 @@ export async function explore(panel,query,link){
    if(!community){
     const options=document.createElement('div')
     options.className='reach'
-    options.innerHTML='<label>Nearby radius<select aria-label="Nearby radius"><option value="500">500 m</option><option value="1000">1 km</option><option value="2000">2 km</option></select></label><button>View printable report →</button>'
+    options.innerHTML='<label>Nearby radius<select aria-label="Nearby radius"><option value="500">500 m</option><option value="1000">1 km</option><option value="2000">2 km</option></select></label><button>See full report ↓</button>'
     const selectRadius=options.querySelector('select')
     selectRadius.value=radius
     selectRadius.onchange=()=>{
@@ -242,7 +249,16 @@ export async function explore(panel,query,link){
      map.fitBounds(ring.getBounds(),{padding:[12,12]})
      show()
     }
-    options.querySelector('button').onclick=()=>report(locationName,selected,arr,dist,radius,tps)
+    options.querySelector('button').onclick=()=>body.scrollIntoView({behavior:'smooth'})
+    const centre=origin
+    report({lead,body,postcode:homeRow?.postcode,address:locationName,name:selected,items:arr,dist,radius,tps,postal,routes,regional:!!directory[selected],link,
+     distance:(y,x)=>map.distance(centre,[y,x]),
+     locate:p=>{
+      el('#city').scrollIntoView({block:'center'})
+      map.setView([p[1],p[2]],16.5)
+      popup(p)
+     }
+    })
     near.append(options)
    }
    if(!postal&&!community){
@@ -339,7 +355,7 @@ export async function explore(panel,query,link){
   el(".exploreTop h2").textContent=n||(pt?"GTA address":cityView?"Explore Toronto":"Explore the GTA")
   input.blur()
   origin=pt||centres[n]
-  input.value=label||n
+  input.value=pt&&homeRow?.postcode?label+', '+homeRow.postcode:label||n
   const prev=map.getZoom()
   if(pt){
    pin=L.marker(pt,{zIndexOffset:3000,icon:L.divIcon({className:postal?'homePin postal':'homePin',html:community?'●':postal?'≈':'⌂',iconSize:[36,36]})}).addTo(map).bindTooltip(esc(label),{permanent:true,direction:'top',offset:[0,-18],className:'pinText'})
@@ -371,5 +387,26 @@ export async function explore(panel,query,link){
  map.on('moveend',draw)
  if(typeof query==="string")select(query)
  else choose(query)
- return ()=>{stopEvents();stopActivity();notes.destroy();hide();map.remove()}
+ let prior
+ function preparePrint(){
+  if(!panel.classList.contains('hasReport'))return
+  prior=[map.getCenter(),map.getZoom()]
+  panel.classList.add('printing')
+  map.invalidateSize({animate:false})
+  map.fitBounds(L.latLng(origin).toBounds(radius*2),{animate:false})
+  draw()
+ }
+ function restoreMap(){
+  if(!prior)return
+  panel.classList.remove('printing')
+  map.invalidateSize({animate:false})
+  map.setView(...prior,{animate:false})
+  prior=null
+ }
+ window.addEventListener('beforeprint',preparePrint)
+ window.addEventListener('afterprint',restoreMap)
+ return ()=>{
+  window.removeEventListener('beforeprint',preparePrint)
+  window.removeEventListener('afterprint',restoreMap)
+  stopEvents();stopActivity();notes.destroy();hide();map.remove()}
 }
