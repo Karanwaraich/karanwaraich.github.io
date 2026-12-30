@@ -516,3 +516,12 @@ figcaption{padding:65px max(5vw,calc(50vw - 630px)) 24px;background:linear-gradi
  #addressLead .sheetHead h2,#addressLead .sheetHead small{color:#102b51}
  .hasReport .atlasGrid{display:flex;justify-content:center}
 }
+#propertyReport strong{display:inline;margin:0;color:#173e70;font-size:inherit}
+#propertyReport .placeRow>strong{font-size:17px}
+#propertyReport .reportFilings strong{display:block;margin-top:10px}
+#propertyReport .reportFilings li{font-size:15px}
+@media print{
+ #propertyReport .reportFilings li,#propertyReport .placeRow>strong{font-size:10pt}
+ #propertyReport .reportFilings li,#propertyReport .reportFilings h4{break-inside:avoid}
+ #propertyReport .reportFilings h4,#propertyReport .reportFilings strong{break-after:avoid}
+}

@@ -123,7 +123,7 @@ export function report({lead,body,postcode,address,name,items,dist,radius,tps,po
  lead.innerHTML=`<div class="sheetHead"><strong class="pdfName">KnowMyNeighbourhood</strong><div><small>${postal?'Postal centre estimate':'Address report'} · ${today()}</small>
  <h2>${clean(address)}</h2>${clean([postcode,name,population(tps,name),metres(radius)+' radius'].filter(Boolean).join(' · '))}</div>
  <div><button>Full report ↓</button> <button disabled>Print / Save PDF</button></div></div>
- <div class="sheetNav"><button data-jump="#mapModes">Map</button><button data-jump=".daily">Nearby</button><button data-jump=".safetyFacts">Crime</button><button data-jump=".filings">Permits</button><button data-jump=".marketFacts">Market history</button></div>
+ <div class="sheetNav"><button data-jump="#mapModes">Map</button><button data-jump=".daily">Nearby</button><button data-jump=".safetyFacts">Crime</button><button data-jump=".reportFilings">Permits</button><button data-jump=".marketFacts">Market history</button></div>
  <div class="balance"><section><h3>Pros</h3>${bulletList(pros)}</section><section><h3>Cons & things to check</h3>${bulletList(checks)}</section></div>
  <small>Straight-line estimates from the ${postal?'postal centre':'address'}. Close means transit within 400 m, parks 500 m, schools 800 m and groceries 1 km. Mapped coverage varies.</small>`
  const sheet=document.createElement('div')
@@ -146,13 +146,13 @@ export function report({lead,body,postcode,address,name,items,dist,radius,tps,po
  <small>Whole neighbourhood counts. Reports may overlap and do not measure the risk at this home.</small>
  ${Object.entries(area.counts).map(([label,count])=>`<div class="statRow">${clean(label)}<b>${count}</b></div>`).join('')}`:'Toronto Police neighbourhood data unavailable for this search.'}</section>
  <section class="marketFacts">${marketHistory(name,regional)}</section></div>
- <div><section class="filings">Loading City filings…</section><section class="whatsOn">Checking the events calendar…</section><section class="updates">Loading rates and headlines…</section></div></div>`
+ <div><section class="reportFilings">Loading City filings…</section><section class="whatsOn">Checking the events calendar…</section><section class="updates">Loading rates and headlines…</section></div></div>`
  lead.querySelector('button').onclick=()=>body.scrollIntoView({behavior:'smooth'})
  lead.querySelectorAll('[data-jump]').forEach(button=>button.onclick=()=>lead.parentElement.querySelector(button.dataset.jump).scrollIntoView({behavior:'smooth'}))
  sheet.querySelectorAll('[data-place]').forEach(button=>button.onclick=()=>locate(items[button.dataset.place]))
  async function fill(selector,file,render){
   const slot=sheet.querySelector(selector)
-  if(regional&&file!=='briefing.json'){slot.textContent=(selector==='.filings'?'City filings':'Festival listings')+' cover Toronto only.';return}
+  if(regional&&file!=='briefing.json'){slot.textContent=(selector==='.reportFilings'?'City filings':'Festival listings')+' cover Toronto only.';return}
   try{
    const snapshot=await feed(file)
    if(sheet.isConnected)slot.innerHTML=render(snapshot)
@@ -160,7 +160,7 @@ export function report({lead,body,postcode,address,name,items,dist,radius,tps,po
  }
  const print=lead.querySelector('.sheetHead button:last-child')
  Promise.all([
-  fill('.filings','activity.bin',s=>filings(s,distance,address,postal,radius)),
+  fill('.reportFilings','activity.bin',s=>filings(s,distance,address,postal,radius)),
   fill('.whatsOn','events.json',s=>{
    const day=today()
    const events=s.events.map(v=>({...v,next:v.dates.find(d=>d>=day),d:distance(v.lat,v.lon)})).filter(v=>v.next&&v.d<=radius).sort((a,b)=>a.next.localeCompare(b.next)||a.d-b.d)
