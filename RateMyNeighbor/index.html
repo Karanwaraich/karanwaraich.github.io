@@ -7,20 +7,20 @@
 <script src="./geo/leaflet.js" defer></script>
 <link rel="stylesheet" href="./Style.css">
 <header><a href="./" class="brand"><svg width="35" height="40" viewBox="0 0 36 40"><path fill="#146753" d="M18 40Q1 26 1 17a17 17 0 1 1 34 0Q35 26 18 40"/><path fill="#dcfc90" d="M8 16l10-9 10 9v9h-7v-7h-6v7H8Z"/></svg>KnowMyNeighbourhood</a>
-<nav><a href="#browse">Explore</a><a href="#map">Map</a><a href="#compare">Compare</a><a href="#events">Events</a><a href="#calculator">Mortgage</a><a href="#news">Market news</a><a id="moderate" href="#queue" hidden>Reports</a><button id="account">Sign in</button></nav></header>
+<button id="menuToggle" aria-label="Menu" aria-expanded="false" aria-controls="siteNav"><i></i><i></i></button><nav id="siteNav"><span class="navGroup"><a href="#browse">Explore</a><a href="#map">Map</a><a href="#compare">Compare</a><a href="#events">Events</a></span><span class="navGroup"><a href="#calculator">Mortgage</a><a href="#news">Market news</a><a id="moderate" href="#queue" hidden>Reports</a><button id="account">Sign in</button></span></nav></header>
 <dialog id="login"><h2>Sign in to contribute</h2><p>Use your Gmail account by choosing <strong>Continue with Google</strong> on the ChatGPT sign-in screen. You can also use an existing ChatGPT account.</p><a class="google" target="_top" id="continue">Continue to ChatGPT →</a><button id="cancelLogin">Cancel</button></dialog>
 <main>
 <section id="home">
-<div class="intro">
+<div class="cover"><div class="intro">
 <b>Toronto &amp; North York</b>
-<h1>Hello, <em>Toronto.</em></h1>
-<p>Search an address for a buyer’s report, from schools and transit to permits and market history.</p>
-<form id="search"><input type="search" aria-label="Home address, postal code or neighbourhood" placeholder="Address, postal code or neighbourhood" autocomplete="off" required><button aria-label="Search"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l7 7"/></svg></button>
+<h1>Know before you buy</h1>
+<p>Explore a home’s surroundings, property records and ownership costs in one report.</p>
+<form id="search"><input type="search" aria-label="Home address, postal code or neighbourhood" placeholder="Address or postal code" autocomplete="off" required><button aria-label="Search"><span>Search</span><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l7 7"/></svg></button>
 <div id="matches" hidden></div></form>
-<div class="startLinks"><a href="#finder">Find my neighbourhood →</a><a href="#map">Explore the map →</a></div>
+<div class="startLinks"><a href="#finder">Find an area</a><a href="#map">Explore the map</a></div>
 </div>
-<figure><img id="view" src="./images/local-5.jpg" alt="The Annex skyline">
-<figcaption><a id="caption" aria-live="polite"></a><button id="prev" aria-label="Previous photograph">←</button><button id="next" aria-label="Next photograph">→</button></figcaption></figure>
+<figure><img id="view" src="./images/local-6.jpg" alt="Brick homes in the Annex">
+<figcaption><a id="caption" aria-live="polite"></a><button id="prev" aria-label="Previous photograph">←</button><button id="next" aria-label="Next photograph">→</button></figcaption></figure></div>
 </section>
 <section id="detail" hidden></section>
 </main>

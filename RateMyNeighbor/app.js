@@ -18,10 +18,19 @@ const photos=[
  [5,'Annex','The Annex','Tree canopy and downtown skyline above the Annex'],
  [2,'North Riverdale','Riverdale Park East','The skyline across Riverdale Park East'],
  [17,'Willowdale West','Mel Lastman Square','Mel Lastman Square in North York'],
- [6,'Annex','Annex houses','Brick homes along a street in the Annex'],
+ [6,'Annex','The Annex, Toronto','Brick homes along a street in the Annex'],
  [0,'Avondale','Yonge & Sheppard','Looking north on Yonge at Sheppard']
 ]
-let slide=0
+const toggle=$('#menuToggle')
+function closeNav(){toggle.setAttribute('aria-expanded','false')}
+toggle.onclick=()=>toggle.setAttribute('aria-expanded',String(toggle.getAttribute('aria-expanded')!=='true'))
+$('#siteNav').addEventListener('click',closeNav)
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('header'))closeNav()})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&toggle.getAttribute('aria-expanded')==='true'){closeNav();toggle.focus()}})
+$('#search input').addEventListener('focus',()=>{
+ if(matchMedia('(max-width:650px)').matches)$('#search').scrollIntoView({block:'start'})
+})
+let slide=3
 function showPhoto(delta){
  slide=(slide+delta+photos.length)%photos.length
  const [file,name,label,alt]=photos[slide]

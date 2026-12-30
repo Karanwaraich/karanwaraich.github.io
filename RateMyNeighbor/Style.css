@@ -656,3 +656,90 @@ body:has(.reading) :is(header,footer,#detail>a),#panel.reading>:is(.exploreTop,#
 .presenter button{background:#225880}
 .reading .briefTitle{scroll-margin-top:110px}
 @media print{.presenter{display:none!important}}
+
+/* Toronto landing page */
+@font-face{font-family:Raleway;src:url("./images/raleway.ttf") format("truetype");font-weight:300;font-display:swap}
+#menuToggle{display:none}
+body:has(#home:not([hidden])){width:100%;background:#faf9f5;color:#1d302e}
+header{position:relative;z-index:1250}
+body:has(#home:not([hidden])) header{position:absolute;inset:0 0 auto;padding:22px 4vw;color:white;border:none;display:grid;grid-template-columns:1fr auto 1fr}
+body:has(#home:not([hidden])) .brand{grid-column:2;grid-row:1;justify-self:center;font:normal clamp(20px,2vw,30px) Georgia;letter-spacing:-1px}
+body:has(#home:not([hidden])) .brand svg{display:none}
+@media(min-width:1121px){
+ body:has(#home:not([hidden])) nav{display:contents}
+ body:has(#home:not([hidden])) nav .navGroup{display:flex;gap:clamp(14px,2vw,34px);align-items:center;grid-row:1;font:500 11px Arial;letter-spacing:1.45px;text-transform:uppercase}
+ body:has(#home:not([hidden])) .navGroup:first-child{grid-column:1}
+ body:has(#home:not([hidden])) .navGroup:last-child{grid-column:3;justify-content:flex-end}
+ body:has(#home:not([hidden])) #account{background:transparent;border:1px solid #fffa;border-radius:0;font:inherit;letter-spacing:inherit;text-transform:inherit;padding:12px 16px}
+}
+.navGroup{display:contents}
+#home .cover{display:grid;isolation:isolate;position:relative;background:#172721;min-height:clamp(620px,92svh,1020px);color:white}
+#home figure{position:absolute;inset:0;margin:0;height:100%;width:100%;background:#1d302e}
+#home figure:before{background:linear-gradient(180deg,#071510ad,#09181642 27%,#09181645 62%,#05120ea8),#0d18184a}
+#home #view{object-position:center 55%}
+#home figcaption{padding:0 4vw 30px;background:none}
+#home figcaption button{color:white;background:transparent;border:1px solid #fff9;border-radius:50%;font:300 23px Arial}
+#home figcaption button:hover{background:#ffffff26}
+#home #caption{font:italic 19px Georgia;letter-spacing:.01em}
+#home .intro{z-index:1;align-self:center;margin:0;padding:105px 4vw 100px;background:none;pointer-events:none}
+#home .intro>*{pointer-events:auto}
+#home .intro b{display:block;text-transform:none;font:italic 25px Georgia;letter-spacing:.01em;color:white}
+#home .intro h1{font:300 clamp(48px,6vw,103px)/1.1 Raleway,Arial;letter-spacing:.015em;text-transform:uppercase;color:white;margin:14px auto 20px}
+#home .intro p{font:normal 18px/1.5 Arial;color:white;margin:0 auto 32px;max-width:620px;text-wrap:balance}
+#home #search{max-width:690px;align-items:center;border-radius:2px;background:#fff;padding:6px;border:none;box-shadow:0 8px 28px #0002}
+#home #search input{margin:0 14px;font:16px Arial;min-height:46px}
+#home #search>button{border-radius:1px;background:#1b3633;width:auto;height:52px;display:flex;align-items:center;gap:13px;padding:0 24px;text-transform:uppercase;letter-spacing:.14em;font:600 12px Arial}
+#home #search:focus-within{outline:2px solid #fff;outline-offset:3px}
+#home #search #matches{border-radius:2px;top:calc(100% + 8px);max-height:min(310px,36svh)}
+#home .startLinks{color:white;font:500 11px Arial;letter-spacing:.15em;text-transform:uppercase;gap:34px;margin-top:18px}
+.startLinks a{padding:12px 0;border-bottom:1px solid #fffa}
+#home #briefing,body:has(#home:not([hidden])) footer{width:min(90%,1180px);margin:0 auto;padding:clamp(36px,5vw,80px) 0}
+#home .eyeline,#home .briefHead a,#home .briefGrid a{color:#244440}
+#home .briefHead h2{font:normal clamp(32px,4vw,54px)/1.1 Georgia;letter-spacing:-.04em}
+#home .rateDesk,#home #localNews button{background:#1b3633;border-radius:2px}
+#home .rateDesk .eyeline,#home .rateDesk a{color:#ede0c9}
+#home #postalNews{font-size:16px;border-radius:0}
+#home .briefGrid a{background:transparent;border-radius:0;border-top:1px solid #bcbfb6;padding:22px 0}
+@media(max-width:1120px){
+ body header,body:has(#home:not([hidden])) header{display:flex;flex-direction:row;align-items:center;justify-content:space-between;padding:16px 4vw;gap:6px}
+ body header{padding-inline:0}
+ header .brand,body:has(#home:not([hidden])) header .brand{font:normal clamp(18px,5.5vw,26px) Georgia;letter-spacing:-.8px}
+ .brand svg{display:none}
+ #menuToggle{display:grid;place-content:center;background:transparent;color:inherit;width:44px;height:44px;padding:0;gap:6px}
+ #menuToggle i{display:block;width:26px;height:1.5px;background:currentColor}
+ #menuToggle[aria-expanded=true] i:first-child{transform:translateY(3.75px) rotate(45deg)}
+ #menuToggle[aria-expanded=true] i:last-child{transform:translateY(-3.75px) rotate(-45deg)}
+ header nav{display:none;position:absolute;top:100%;inset-inline:0;background:#faf9f5;color:#203c38;padding:12px 6vw 24px;box-shadow:0 18px 24px #0002;max-height:78svh;overflow:auto}
+ header nav a:not([hidden]){display:block;padding:14px 0;border-bottom:1px solid #d9dcd5;font:20px Georgia}
+ #menuToggle[aria-expanded=true]+nav{display:block}
+ header #account{background:#1b3633;border-radius:0;margin-top:16px;padding:14px 24px}
+}
+@media(max-width:650px){
+ #home .cover{min-height:max(570px,92svh)}
+ #home .intro{padding:86px 5vw 84px}
+ #home .intro h1{font-size:clamp(36px,10.9vw,64px);max-width:10em;line-height:1.14;text-wrap:balance;margin:15px auto}
+ #home .intro b{font-size:21px}
+ #home .intro p{font-size:16px;max-width:350px;margin-bottom:26px}
+ #home #search>button span{display:none}
+ #home #search>button{width:48px;height:48px;padding:0;justify-content:center}
+ #home #search input{margin:0 8px}
+ #home #search input::placeholder{font-size:14px}
+ #home .startLinks{gap:18px;font-size:10px;letter-spacing:.09em}
+ #home figcaption{padding:0 5vw 20px}
+ #home #caption{font-size:16px}
+ #home .briefHead{align-items:stretch;flex-direction:column}
+ #home #localNews{width:100%}
+ #home #matches button{min-height:54px}
+}
+
+#siteNav a[href="#calculator"]{border-left:0;padding-left:0}
+@media(min-width:1121px){
+ body:has(#home:not([hidden])) nav a:hover{color:white;text-underline-offset:6px}
+ body:has(#home:not([hidden])) nav .navGroup{gap:clamp(14px,1.55vw,28px)}
+}
+#home .intro :is(h1,p,b),#home .startLinks{text-shadow:0 1px 8px #0006}
+#home #search input{scroll-margin-top:15vh}
+@media(max-width:650px){
+ #home #search #matches{max-height:min(32svh,240px);overscroll-behavior:contain}
+ #home #search:focus-within{scroll-margin-top:10svh}
+}
