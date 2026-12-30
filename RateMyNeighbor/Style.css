@@ -525,3 +525,102 @@ figcaption{padding:65px max(5vw,calc(50vw - 630px)) 24px;background:linear-gradi
  #propertyReport .reportFilings li,#propertyReport .reportFilings h4{break-inside:avoid}
  #propertyReport .reportFilings h4,#propertyReport .reportFilings strong{break-after:avoid}
 }
+
+/* Full report. Keep the underlying map and selected address intact. */
+.briefTitle,.briefSummary,.briefBar,.houseFacts,.briefEnd{display:none}
+body:has(#panel.reading){width:100%;background:#edf1f5}
+body:has(.reading) :is(header,footer,#detail>a),#panel.reading>:is(.exploreTop,#mapModes,#layers,#crime,#activity,#calendar),.reading #near,.reading #addressLead :is(.sheetHead,.sheetNav){display:none!important}
+#panel.reading{width:min(100%,930px);margin:auto;background:white;box-shadow:0 10px 42px #132d5012;color:#142f50;counter-reset:chapter}
+.reading :is(.briefTitle,.briefSummary,.houseFacts,.briefEnd){display:block}
+.reading .briefBar{position:sticky;top:0;z-index:1500;display:flex;align-items:center;justify-content:space-between;padding:12px 5%;background:#fff;border-bottom:1px solid #d3dce5;gap:10px}
+.briefBar :is(button,select){font-size:14px;border-radius:6px;padding:10px 12px;margin:0;font-weight:bold}
+.briefBar button:first-child{background:white;color:#183f68;padding-left:0}
+.briefBar select{background:#f1f5fa;border:0;color:#1a416b}
+.briefBar button:last-child{background:#133a61;color:white}
+.briefBar button:disabled{opacity:.5}
+.reading :is(section,#addressLead,.atlasGrid){scroll-margin-top:82px!important}
+.reading #addressLead,.reading #propertyReport,.reading .sources{padding:0 6%}
+.reading .briefTitle{background:#102e4b;color:#fff;padding:40px 6% 34px;margin:0 -6.82%;border-bottom:5px solid #bf9859}
+.briefKicker,.briefMeta,.briefMetrics span,.propertyGrid dt{font:700 12px/1.45 Arial;letter-spacing:.09em;text-transform:uppercase}
+.briefKicker{color:#f3cf8c}
+.briefMeta{margin-top:19px;font-weight:400;letter-spacing:.06em;color:#d7e3ee}
+#detail .reading .briefTitle h1{font:normal clamp(34px,5vw,59px)/1.09 Georgia;letter-spacing:-.04em;margin:16px 0 9px;color:inherit;outline:none}
+.reading .briefSummary,.reading .houseFacts{margin:27px 0}
+.reading .briefSummary p{font:19px/1.6 Georgia;color:#304861;margin:12px 0 20px}
+.reading .briefMetrics,.propertyGrid,.listingFields>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.reading .briefMetrics{border-block:1px solid #cdd8e3;padding:17px 0;margin-bottom:18px}
+.briefMetrics span,.propertyGrid dt{font-size:11px;color:#50657a}
+.briefMetrics b{display:block;font:normal 31px/1.25 Georgia;color:#124764}
+.reading #addressLead .balance section{border:0;border-left:3px solid #368474;border-radius:0;background:#eff7f5;padding:17px}
+.reading #addressLead .balance section+section{border-color:#bc8a43;background:#fcf7ee}
+.reading #addressLead .balance h3{font:700 16px Arial;letter-spacing:0}
+.reading #addressLead .balance li{font-size:15px;margin:6px 0}
+.reading #addressLead>small{margin:12px 0 0}
+.reading #propertyReport section,.reading .houseFacts{padding:24px 0 18px;background:white;border:0;border-top:1px solid #b6c6d6;border-radius:0;margin:24px 0 0}
+.reading #propertyReport h3,.reading #addressLead h2{font:normal clamp(25px,3vw,32px)/1.2 Georgia;color:#102e4b;letter-spacing:-.025em;margin:0 0 12px}
+.reading #propertyReport h3:before,.reading .houseFacts h2:before,.reading .atlasGrid:before{counter-increment:chapter;content:counter(chapter,decimal-leading-zero);font:bold 14px Arial;letter-spacing:.05em;color:#8d632b;margin-right:12px;vertical-align:middle}
+.propertyGrid{grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}
+.propertyGrid dd{margin:3px 0;font-weight:bold}
+.listingFields{padding:14px 18px;background:#eef4fa;border-radius:6px;color:#143959;margin-top:16px}
+.listingFields summary{font-weight:bold}
+.listingFields p,.listingFields label{font-size:14px}
+.listingFields input{width:100%;margin:5px 0 0;padding:9px;border:1px solid #b6c6d6;border-radius:4px;background:white}
+.reading .atlasGrid{display:block;margin:0 6%;position:relative}
+.reading .atlasGrid:before{content:counter(chapter,decimal-leading-zero) '   /   STUDY AREA';display:block;padding:14px 0}
+.reading #city{height:390px;border-radius:4px}
+.reading #propertyReport{margin-top:0}
+.reading #propertyReport .reportColumns{display:block}
+.reading #propertyReport .statRow{padding:10px 6px;background:linear-gradient(to right,#e9f3f7 var(--share),transparent var(--share))}
+.reading #propertyReport section a{color:#14578a;text-decoration:underline;text-underline-offset:3px}
+.reading #propertyReport th{background:#163757;color:white}
+.reading #propertyReport :is(td,th){padding:10px}
+.reading #propertyReport tbody tr:nth-child(even){background:#edf4f9}
+.reading #propertyReport caption{padding-bottom:10px}
+.reading #propertyReport .reportFilings li{padding:6px 0;border-bottom:1px solid #e0e7ee}
+.reading .sources{margin:0;padding-bottom:26px;line-height:1.55}
+@media(max-width:680px){
+ .reading .briefBar{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:7px 4%}
+ .reading .briefBar select{grid-column:1/-1;grid-row:2;width:100%}
+ .reading .briefBar button{padding:9px 3px}
+ .reading :is(section,#addressLead,.atlasGrid){scroll-margin-top:108px!important}
+ .reading .briefMetrics,.listingFields>div{grid-template-columns:1fr 1fr}
+ .reading .briefTitle{padding-block:26px}
+ .reading .briefSummary p{font-size:17px}
+ .reading #propertyReport :is(td,th){padding:7px 4px}
+}
+@media print{
+ #panel.reading{width:100%;box-shadow:none;print-color-adjust:exact}
+ .reading .briefBar,.listingFields{display:none!important}
+ .reading #addressLead,.reading #propertyReport,.reading .sources{padding:0}
+ .reading .briefTitle{padding:14pt 18pt;margin:0}
+ #detail .reading .briefTitle h1{font-size:28pt;margin:7pt 0}
+ .briefMeta{margin-top:8pt}
+ .reading .briefMetrics{grid-template-columns:repeat(4,1fr);margin:7pt 0;padding:7pt 0}
+ .reading .briefSummary,.reading .houseFacts,.reading #propertyReport section{margin:9pt 0;padding:8pt 0}
+ .reading .briefMetrics b{font-size:17pt}
+ .reading #addressLead .balance section{padding:8pt}
+ .reading .briefSummary p,.reading #addressLead .balance li,.reading #propertyReport .reportFilings li,.reading .sources{font-size:10pt;margin:4pt 0}
+ .reading #propertyReport h3,.reading #addressLead h2{font-size:17pt;margin:0 0 5pt}
+ .reading .houseFacts,.reading .briefSummary{break-inside:avoid}
+ .reading .atlasGrid{margin:0;break-inside:avoid}
+ .reading #propertyReport section.daily{break-before:auto}
+ .reading #propertyReport .statRow,.reading #propertyReport :is(td,th){padding:4pt}
+ .reading #propertyReport .reportFilings li{padding:1pt 0}
+ .reading #propertyReport .placeRow{break-inside:avoid}
+ .reading .sources{font-size:9pt}
+}
+.briefBar button{white-space:nowrap}
+.briefBar select{width:min(42%,270px)}
+@media print{
+ body:has(#panel.reading){background:white;page:propertyBrief}
+ .reading #propertyReport h3,.reading #propertyReport h4{break-after:avoid}
+ .reading .briefEnd li{margin:7pt 0}
+ .reading .sources{padding-top:10pt;border-top:1pt solid #a4b6c8}
+}
+@page propertyBrief{
+ margin:16mm 15mm 17mm;
+ @top-left{content:"KnowMyNeighbourhood";font:700 9pt Arial;color:#173b60}
+ @top-right{content:"PROPERTY RESEARCH";font:8pt Arial;letter-spacing:1pt;color:#48607a}
+ @bottom-left{content:"KnowMyNeighbourhood   /   Greater Toronto Area";font:8pt Arial;color:#48607a}
+ @bottom-right{content:counter(page) "   /   " counter(pages);font:700 9pt Arial;color:#173b60}
+}

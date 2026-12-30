@@ -38,6 +38,7 @@ export async function explore(panel,query,link){
  const el=s=>panel.querySelector(s)
  panel.innerHTML=`<div class="exploreTop"><h2>Explore Toronto</h2>
  <form id="locate"><input aria-label="Address, postal code or neighbourhood" placeholder="Address, postal code or neighbourhood" autocomplete="off"><button>Search</button><div id="choices" hidden></div></form></div>
+ <div class="briefBar"><button>← Back to map</button><select aria-label="Jump to report section"><option disabled selected>Jump to section</option><option value="#addressLead">Summary</option><option value=".houseFacts">Property</option><option value=".atlasGrid">Map</option><option value=".daily">Nearby places</option><option value=".safetyFacts">Reported crime</option><option value=".marketFacts">Market history</option><option value=".reportFilings">Construction</option><option value=".briefEnd">Due diligence</option></select><button disabled>Print / Save PDF</button></div>
  <div id="addressLead" hidden></div>
  <div id="mapModes"><button data-mode="layers">Places</button><button data-mode="activity">Permits</button><button data-mode="calendar">Events</button><button data-mode="crime">Crime</button><button id="reset">Full GTA</button></div>
  <div id="layers" hidden>${types.map((t,i)=>`<label style="--ink:${colors[i]}"><input type="checkbox" checked>${t}</label>`).join('')}</div>
@@ -140,7 +141,7 @@ export async function explore(panel,query,link){
   map.on('zoomstart',()=>tip.remove())
   layer.on('mouseover',()=>layer.setStyle({fillOpacity:crimeOn()?.85:map.getZoom()>=14?.04:.36}))
   layer.on('mouseout',()=>layer.setStyle(style(n)))
-  layer.on('click',()=>{if(!notes.placing&&(!locationName||n!==selected))select(n)})
+  layer.on('click',()=>{if(!panel.classList.contains('reading')&&!notes.placing&&(!locationName||n!==selected))select(n)})
  }
  for(const park of parks){
   park[5]=areaAt([park[1],park[2]])||''
@@ -198,6 +199,44 @@ export async function explore(panel,query,link){
  const torontoView=L.latLngBounds([43.625,-79.51],[43.81,-79.27])
  let cityView=true
  let radius=1000,ring
+ const drafts=new Map()
+ let previousView,propertyFile
+ const bar=el('.briefBar')
+ function fullReport(){
+  if(!origin||panel.classList.contains('reading'))return
+  previousView={centre:map.getCenter(),zoom:map.getZoom(),scroll:window.scrollY,focus:document.activeElement}
+  panel.classList.add('reading')
+  map.closePopup()
+  map.invalidateSize({animate:false})
+  map.fitBounds(L.latLng(origin).toBounds(radius*2),{animate:false,padding:[8,8]})
+  bar.querySelector('select').selectedIndex=0
+  el('.briefTitle h1').focus({preventScroll:true})
+  window.scrollTo(0,0)
+ }
+ function returnToMap(){
+  if(!previousView)return
+  panel.classList.remove('reading')
+  map.invalidateSize({animate:false})
+  map.setView(previousView.centre,previousView.zoom,{animate:false})
+  previousView.focus?.focus({preventScroll:true})
+  window.scrollTo(0,previousView.scroll)
+  previousView=null
+ }
+ bar.firstElementChild.onclick=returnToMap
+ bar.lastElementChild.onclick=()=>window.print()
+ bar.querySelector('select').onchange=e=>{
+  const target=el(e.target.value)
+  target?.scrollIntoView({block:'start'})
+  e.target.selectedIndex=0
+ }
+ function escapeReport(e){if(e.key==='Escape'&&previousView)returnToMap()}
+ window.addEventListener('keydown',escapeReport)
+ async function propertyAt(label,point){
+  const key='house'+label[0]
+  if(propertyFile?.key!==key)propertyFile={key,rows:data(key)}
+  const rows=await propertyFile.rows
+  return rows[label+'|'+point.map(v=>v.toFixed(6)).join(',')]
+ }
  function show(){
   const lead=el('#addressLead'),body=el('#propertyReport')
   lead.hidden=body.hidden=!locationName||community
@@ -239,7 +278,7 @@ export async function explore(panel,query,link){
    if(!community){
     const options=document.createElement('div')
     options.className='reach'
-    options.innerHTML='<label>Nearby radius<select aria-label="Nearby radius"><option value="500">500 m</option><option value="1000">1 km</option><option value="2000">2 km</option></select></label><button>See full report ↓</button>'
+    options.innerHTML='<label>Nearby radius<select aria-label="Nearby radius"><option value="500">500 m</option><option value="1000">1 km</option><option value="2000">2 km</option></select></label><button>Full report →</button>'
     const selectRadius=options.querySelector('select')
     selectRadius.value=radius
     selectRadius.onchange=()=>{
@@ -249,9 +288,11 @@ export async function explore(panel,query,link){
      map.fitBounds(ring.getBounds(),{padding:[12,12]})
      show()
     }
-    options.querySelector('button').onclick=()=>body.scrollIntoView({behavior:'smooth'})
+    options.querySelector('button').onclick=fullReport
     const centre=origin
-    report({lead,body,postcode:homeRow?.postcode,address:locationName,name:selected,items:arr,dist,radius,tps,postal,routes,regional:!!directory[selected],link,
+    const identity=locationName+'|'+centre.join(',')
+    if(!drafts.has(identity))drafts.set(identity,{})
+    report({lead,body,bar,fullReport,propertyAt,centre,draft:drafts.get(identity),postcode:homeRow?.postcode,address:locationName,name:selected,items:arr,dist,radius,tps,postal,routes,regional:!!directory[selected],link,
      distance:(y,x)=>map.distance(centre,[y,x]),
      locate:p=>{
       el('#city').scrollIntoView({block:'center'})
@@ -406,6 +447,7 @@ export async function explore(panel,query,link){
  window.addEventListener('beforeprint',preparePrint)
  window.addEventListener('afterprint',restoreMap)
  return ()=>{
+  window.removeEventListener('keydown',escapeReport)
   window.removeEventListener('beforeprint',preparePrint)
   window.removeEventListener('afterprint',restoreMap)
   stopEvents();stopActivity();notes.destroy();hide();map.remove()}
