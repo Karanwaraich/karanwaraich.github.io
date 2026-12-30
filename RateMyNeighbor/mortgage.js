@@ -16,3 +16,9 @@ export function quote(price,down,rate,years){
  }
  return {premium,loan,monthly:payment(rate),higher:payment(rate+1),premiumTax:premium*.08}
 }
+
+export function transfer(price,municipal=false){
+ const bands=[[0,.005],[55000,.01],[250000,.015],[400000,.02],[2000000,.025]]
+ if(municipal)bands.push([3000000,.044],[4000000,.0545],[5000000,.065],[10000000,.0755],[20000000,.086])
+ return bands.reduce((v,[base,rate],i)=>v+Math.max(0,Math.min(price,bands[i+1]?.[0]??price)-base)*rate,0)
+}

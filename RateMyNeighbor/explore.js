@@ -38,10 +38,10 @@ export async function explore(panel,query,link){
  const el=s=>panel.querySelector(s)
  panel.innerHTML=`<div class="exploreTop"><h2>Explore Toronto</h2>
  <form id="locate"><input aria-label="Address, postal code or neighbourhood" placeholder="Address, postal code or neighbourhood" autocomplete="off"><button>Search</button><div id="choices" hidden></div></form></div>
- <div class="briefBar"><button>← Back to map</button><select aria-label="Jump to report section"><option disabled selected>Jump to section</option><option value="#addressLead">Summary</option><option value=".houseFacts">Property</option><option value=".atlasGrid">Map</option><option value=".daily">Nearby places</option><option value=".safetyFacts">Reported crime</option><option value=".marketFacts">Market history</option><option value=".reportFilings">Construction</option><option value=".briefEnd">Due diligence</option></select><button disabled>Print / Save PDF</button></div>
+ <div class="briefBar"><button>← Back to map</button><select aria-label="Jump to report section"><option disabled selected>Jump to section</option><option value="#addressLead">Summary</option><option value=".houseFacts">Property</option><option value=".atlasGrid">Map</option><option value=".daily">Nearby places</option><option value=".exposure">Infrastructure</option><option value=".costPlan">Ownership costs</option><option value=".comparison">Compare homes</option><option value=".safetyFacts">Reported crime</option><option value=".marketFacts">Market history</option><option value=".reportFilings">Construction</option><option value=".briefEnd">Due diligence</option></select><button disabled>Print / Save PDF</button></div>
  <div id="addressLead" hidden></div>
  <div id="mapModes"><button data-mode="layers">Places</button><button data-mode="activity">Permits</button><button data-mode="calendar">Events</button><button data-mode="crime">Crime</button><button id="reset">Full GTA</button></div>
- <div id="layers" hidden>${types.map((t,i)=>`<label style="--ink:${colors[i]}"><input type="checkbox" checked>${t}</label>`).join('')}</div>
+ <div id="layers" hidden>${types.map((t,i)=>`<label style="--ink:${colors[i]}"><input type="checkbox" ${[2,3,6].includes(i)?"checked":""}>${t}</label>`).join('')}</div>
  <div id="activity" hidden></div><div id="calendar" hidden></div><div id="crime" hidden></div>
  <div class="atlasGrid"><div id="city" aria-label="Interactive GTA map"></div><aside id="near"></aside></div>
  <div id="propertyReport" hidden></div>
@@ -92,7 +92,7 @@ export async function explore(panel,query,link){
  }
  const notes=attachNotes(map,areaAt)
  const near=el('#near'),input=el('#locate input'),choices=el('#choices')
- const active=types.map(()=>true)
+ const active=types.map((_,i)=>[2,3,6].includes(i))
  const boundaries={},labels=L.layerGroup().addTo(map),points=L.layerGroup().addTo(map),tracks=L.layerGroup().addTo(map)
  const bounds=L.latLngBounds([])
  let selected='',origin,pin,locationName='',focused='',postal=false,community=false
@@ -215,6 +215,7 @@ export async function explore(panel,query,link){
  }
  function returnToMap(){
   if(!previousView)return
+  el('.presenter')?.remove()
   panel.classList.remove('reading')
   map.invalidateSize({animate:false})
   map.setView(previousView.centre,previousView.zoom,{animate:false})
@@ -238,6 +239,7 @@ export async function explore(panel,query,link){
   return rows[label+'|'+point.map(v=>v.toFixed(6)).join(',')]
  }
  function show(){
+  el('.atlasGrid').classList.remove('omitBrief')
   const lead=el('#addressLead'),body=el('#propertyReport')
   lead.hidden=body.hidden=!locationName||community
   panel.classList.toggle('hasReport',!lead.hidden)

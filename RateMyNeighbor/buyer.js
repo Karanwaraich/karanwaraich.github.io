@@ -1,4 +1,4 @@
-import {quote} from './mortgage.js'
+import {quote,transfer} from './mortgage.js'
 import {bindSearch,directory} from './lookup.js'
 const cad=n=>n.toLocaleString('en-CA',{style:'currency',currency:'CAD',maximumFractionDigits:0})
 const cityRate=.00767311
@@ -24,12 +24,16 @@ export function calculator(panel,openMap){
  <p id="taxHint"></p>
  <div class="eyeline">Monthly expenses</div>
  <div class="pairFields">${field('fees','Condo fees','0')}${field('insurance','Home insurance','100')}${field('utilities','Utilities','200')}${field('repairs','Maintenance reserve','150')}</div>
+ <div class="eyeline">Closing & improvements</div>
+ <div class="pairFields">${field('legal','Legal & inspection','2500')}${field('reno','Renovation budget','0')}</div>
+ <label><input id="firstTime" type="checkbox" style="width:auto"> Eligible for full first-time buyer rebates</label>
+ <p>One or two residential units. Verify eligibility and closing adjustments with your lawyer. Excludes new-build HST and non-resident taxes.</p>
  <p>Starting values are examples. Adjust them for your property and exclude utilities already covered by condo fees.</p>
  </div>
  <div class="summaryBox" aria-live="polite"></div></div>
  <details class="assumptions"><summary>How we calculate your costs</summary>
  <p>All figures are in Canadian dollars. Monthly payments use a Canadian fixed rate compounded twice a year. Your rate may change at renewal. The rate shown is illustrative. This tool estimates cash flow for an owner-occupied Ontario home, not mortgage approval.</p>
- <p>Below 20% down, we add standard mortgage default insurance to the loan for eligible purchases under $1.5 million. This assumes a traditional down payment and up to 25 years for insured loans. Ontario’s 8% tax on the premium is due separately. Other closing costs, including land transfer taxes and legal fees, are excluded.</p>
+ <p>Below 20% down, we add standard mortgage default insurance to the loan for eligible purchases under $1.5 million. This assumes a traditional down payment and up to 25 years for insured loans. Ontario’s 8% tax on the premium is due separately. Cash to close includes estimated transfer taxes and the entered legal and inspection costs.</p>
  <a href="https://www.canada.ca/en/financial-consumer-agency/services/mortgages/down-payment.html">Down payment rules</a> · <a href="https://www.cmhc-schl.gc.ca/consumers/home-buying/mortgage-loan-insurance-for-consumers/cmhc-mortgage-loan-insurance-cost">CMHC premiums</a> · <a href="https://www.toronto.ca/services-payments/property-taxes-utilities/property-tax/property-tax-rates-and-fees/">Toronto tax rates</a></details>`
  const box=panel.querySelector('.summaryBox')
  function number(id){
@@ -45,6 +49,10 @@ export function calculator(panel,openMap){
   try{
    const price=number('price'), down=Math.round(number('down')*($('unit').value==='%'?price:100))/100
    const q=quote(price,down,number('rate'),number('years'))
+   const first=$('firstTime').checked
+   const ont=Math.max(0,transfer(price)-(first?4000:0))
+   const city=address&&Object.hasOwn(directory,address.info)?0:Math.max(0,transfer(price,true)-(first?4475:0))
+   const cash=down+ont+city+q.premiumTax+number('legal')
    const tax=basis==='bill'?number('bill'):number(basis)*cityRate
    const parts=[['Mortgage',q.monthly],['Property tax',tax/12],['Condo fees',number('fees')],['Insurance',number('insurance')],['Utilities',number('utilities')],['Maintenance',number('repairs')]]
    const total=parts.reduce((sum,p)=>sum+p[1],0)
@@ -53,6 +61,7 @@ export function calculator(panel,openMap){
    <div class="costBar">${parts.map(([,v])=>`<i style="flex:${v}"></i>`).join('')}</div>
    ${parts.map(line).join('')}
    <div class="loanInfo">${[['Annual property tax',tax],['Down payment',down],['Default insurance financed',q.premium],['Mortgage principal',q.loan],['Premium tax at closing',q.premiumTax]].map(line).join('')}</div>
+   <div class="loanInfo">${[['Ontario transfer tax',ont],['Toronto transfer tax',city],['Cash to close',cash],['Including renovations',cash+number('reno')]].map(line).join('')}</div>
    <p>At one percentage point higher, your mortgage payment would increase by <b>${cad(q.higher-q.monthly)}</b> a month on the same loan.</p>
    <a href="#news">Read the market news →</a>`
   }catch(e){box.textContent=e.message}
