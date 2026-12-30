@@ -18,16 +18,41 @@ export function activity(map,bar){
  const layer=L.layerGroup().addTo(map)
  let data,loading=false,offline=false,closed=false,popup
  function show(point,records){
-  const content=document.createElement('div')
-  content.className='filings'
-  for(const [type,[,,address,date,state,id,work]] of records){
-   const item=document.createElement('div')
-   const heading=document.createElement('strong')
-   heading.textContent=address
-   item.append(heading,document.createTextNode('\n'+categories[type]+' · '+(type?codes[work]||work:work)+'\nFiled '+date+' · '+state+'\n'+id))
-   content.append(item)
+  const content=document.createElement('section')
+  content.className='permitCard'
+  let index=0
+  function render(){
+   const [type,[,,address,date,state,id,work]]=records[index]
+   content.innerHTML='<small></small><h3></h3><p></p><dl></dl>'
+   content.querySelector('small').textContent=type?'Development application':'Building permit'
+   content.querySelector('h3').textContent=address
+   content.querySelector('p').textContent=type?codes[work]||work:work
+   for(const [label,value] of [['Status',state],['Filed',date],['Reference',id]]){
+    const dt=document.createElement('dt'),dd=document.createElement('dd')
+    dt.textContent=label
+    dd.textContent=value||'Unavailable'
+    content.querySelector('dl').append(dt,dd)
+   }
+   if(records.length>1){
+    const pager=document.createElement('div')
+    pager.innerHTML='<button aria-label="Previous filing">←</button><span></span><button aria-label="Next filing">→</button>'
+    pager.querySelector('span').textContent=(index+1)+' of '+records.length
+    pager.firstChild.disabled=index===0
+    pager.lastChild.disabled=index===records.length-1
+    pager.firstChild.onclick=e=>{e.stopPropagation();index--;render();popup.update();requestAnimationFrame(fitCard)}
+    pager.lastChild.onclick=e=>{e.stopPropagation();index++;render();popup.update();requestAnimationFrame(fitCard)}
+    content.append(pager)
+   }
   }
-  popup=L.popup({maxWidth:260}).setLatLng(point).setContent(content).openOn(map)
+  render()
+  const width=Math.min(300,map.getSize().x-66)
+  popup=L.popup({className:'permitPopup',minWidth:width,maxWidth:width,autoPanPadding:[12,12]}).setLatLng(point).setContent(content).openOn(map)
+  function fitCard(){
+   const rect=map.getContainer().getBoundingClientRect()
+   if(rect.top<0||rect.bottom>innerHeight)window.scrollBy({top:rect.top-12,behavior:"instant"})
+  }
+  requestAnimationFrame(fitCard)
+  setTimeout(()=>{if(content.isConnected)fitCard()},350)
  }
  function draw(){
   if(closed)return
@@ -58,7 +83,7 @@ export function activity(map,bar){
    const grouped=!bounds.getNorthEast().equals(bounds.getSouthWest())
    const type=records[0][0],mixed=records.some(r=>r[0]!==type)
    const icon=L.divIcon({className:'activityPin '+(mixed?'both':type?'planning':'permit'),html:String(n),iconSize:[34,34]})
-   L.marker(point,{icon,title:grouped?n+' filings · Zoom in':n+' filings · View details',zIndexOffset:1800})
+   L.marker(point,{icon,title:grouped?n+' filings · Zoom in':n+' filings · View details',zIndexOffset:3500})
     .on('click',()=>grouped&&z<17?map.fitBounds(bounds,{maxZoom:18,padding:[35,35]}):show(point,records)).addTo(layer)
   }
  }

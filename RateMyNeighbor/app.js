@@ -1,3 +1,4 @@
+import {safetyData,population} from './safety.js'
 import {access} from './access.js'
 import {reviewsByArea} from './areaReviews.js'
 import {briefing} from './briefing.js'
@@ -118,7 +119,7 @@ async function toolsPage(page,id){
   const cleanup=await explore(panel,query,link)
   if(id===version){
    dispose=cleanup
-   if(page==='#events')$('#festivals').click()
+   if(page==='#events')$('[data-mode="calendar"]').click()
   }
   else cleanup?.()
  }else if(page==='#compare'){
@@ -171,6 +172,13 @@ async function route(){
 
   detail.innerHTML=`<a href="./">← Home</a><p>${directory[name]||'Toronto'} · Ontario</p><h1>${name}</h1><a id="local" href="#map">Explore on map →</a> · <a href="#compare">Compare with another neighbourhood →</a>${guide(name)}<div id="reviews">Loading reviews…</div>`
   try{
+    safetyData().then(data=>{
+     if(id!==version||!population(data,name))return
+     const pop=document.createElement('p')
+     pop.className='popLine'
+     pop.innerHTML=population(data,name)+' · <a href="https://www.arcgis.com/home/item.html?id=ea0cfecdb1de416884e6b0bf08a9e195">TPS / Environics projection</a>'
+     $('#detail h1').after(pop)
+    })
     $('#local').onclick=()=>pending=name
     const rows=await reviews(name)
     if(id!==version)return

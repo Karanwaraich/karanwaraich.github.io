@@ -329,3 +329,33 @@ nav a[href="#calculator"]{border-left:1px solid var(--rule);padding-left:18px}
 .guide summary{font-weight:bold;font-size:14px}
 #directory a{display:flex;justify-content:space-between;gap:8px}
 #directory small{white-space:nowrap;color:#155b4e;font-weight:bold}
+#mapModes{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
+#mapModes button{border:1px solid var(--rule);border-radius:7px;padding:10px 15px;font-size:14px;background:white;color:var(--text)}
+#mapModes button[aria-pressed=true]{background:var(--text);color:white}
+#mapModes #reset{margin-left:auto;color:#175a4e}
+#layers[hidden],#activity[hidden],#calendar[hidden],#crime[hidden]{display:none}
+#crime{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px;background:#f2eee6;border-radius:8px;font-size:14px;margin-bottom:12px}
+#crime select{margin:0;padding:8px;background:white;border:1px solid var(--rule);border-radius:6px;max-width:100%}
+.key,.key span{display:flex;gap:5px;align-items:center}
+.key{gap:12px;flex-wrap:wrap}
+.key i{width:14px;height:14px;border:1px solid #0002;border-radius:3px}
+#crime details{line-height:1.5}
+#crime a,.popLine a{text-decoration:underline}
+#near .crimeSummary{background:#f4efe6;padding:12px;border-radius:6px;line-height:1.6}
+.popLine{font-size:15px;margin:10px 0}
+#city .permitPopup .leaflet-popup-content{margin:16px 18px}
+.permitCard{font:14px/1.4 Arial,sans-serif;color:#212639;overflow-wrap:anywhere;max-height:min(290px,39vh);overflow:auto}
+.permitCard small{font:bold 11px monospace;text-transform:uppercase;color:#9f362b;letter-spacing:1px}
+.permitCard h3{font:bold 17px/1.3 Arial;margin:6px 0}
+#city .permitCard p{margin:4px 0 12px}
+.permitCard dl{display:grid;grid-template-columns:76px 1fr;gap:8px;margin:0;border-top:1px solid #ddd;padding:10px 0}
+.permitCard dt{color:#626670}
+.permitCard dd{margin:0;font-weight:600}
+.permitCard>div{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #ddd;padding-top:8px}
+.permitCard button{padding:7px 14px;font-size:16px}
+.permitCard button:disabled{opacity:.35}
+@media(max-width:610px){#mapModes{gap:4px}#mapModes button{padding:9px 7px;font-size:12px}#mapModes #reset{margin:0}.key{gap:7px}#near .parkList{max-height:175px}}
+#crime select,#activity select,#calendar select{width:auto;margin:0;max-width:100%}
+#city:has(.permitPopup) .pinText{display:none}
+#city .areaTip{max-width:280px;white-space:normal}
+#city{overflow-anchor:none}

@@ -1,3 +1,4 @@
+import {safetyData,population,policeLayer} from './safety.js'
 import {rememberHome} from './buyer.js'
 import {festivals} from './events.js'
 import {activity} from './activity.js'
@@ -23,19 +24,22 @@ async function data(key){
 }
 export async function explore(panel,query,link){
  panel.textContent='Loading map…'
+ const tpsPromise=safetyData()
  const [{areas,centres,places,routes},[parks,greens,water],tiles,region]=await Promise.all([data('city'),data('land'),data('tiles'),data('region')])
  Object.assign(areas,region.areas)
  Object.assign(centres,region.centres)
  places.push(...region.places)
  tiles.push(...region.blocks.map(k=>'block'+k))
  const areaAt=pt=>names.find(n=>boundaries[n].getBounds().contains(pt)&&areas[n].coordinates.some(poly=>contains(pt,poly[0])&&!poly.slice(1).some(r=>contains(pt,r))))
+ const tps=await tpsPromise
  if(!panel.isConnected)return
  const names=Object.keys(areas).sort((a,b)=>Number(!!directory[b])-Number(!!directory[a])||a.length-b.length)
  const el=s=>panel.querySelector(s)
  panel.innerHTML=`<div class="exploreTop"><h2>Explore Toronto</h2>
  <form id="locate"><input aria-label="Address, postal code or neighbourhood" placeholder="Address, postal code or neighbourhood" autocomplete="off"><button>Search</button><div id="choices" hidden></div></form></div>
- <div id="layers">${types.map((t,i)=>`<label style="--ink:${colors[i]}"><input type="checkbox" checked>${t}</label>`).join('')}<button id="reset">Full GTA</button></div>
- <div id="activity"></div><div id="calendar"></div>
+ <div id="mapModes"><button data-mode="layers">Places</button><button data-mode="activity">Permits</button><button data-mode="calendar">Events</button><button data-mode="crime">Crime</button><button id="reset">Full GTA</button></div>
+ <div id="layers" hidden>${types.map((t,i)=>`<label style="--ink:${colors[i]}"><input type="checkbox" checked>${t}</label>`).join('')}</div>
+ <div id="activity" hidden></div><div id="calendar" hidden></div><div id="crime" hidden></div>
  <div class="atlasGrid"><div id="city" aria-label="Interactive GTA map"></div><aside id="near"></aside></div>
  <p class="sources">Regional streets, buildings and amenities © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Regional stops show locations only. City of Toronto Open Data · Postal locations adapted from Statistics Canada, National Address Register, Dec 2026 · Straight-line distances · School locations do not determine attendance boundaries. Grocery listings are partial matches from DineSafe inspections. TTC scheduled routes, Dec 20, 2026 – Jan 2, 2027. <a href="https://www.ttc.ca/routes-and-schedules">Check current service ↗</a></p>`
  const map=L.map(el('#city'),{zoomSnap:.25,minZoom:6,maxZoom:18,zoomAnimation:false,attributionControl:true})
@@ -50,7 +54,7 @@ export async function explore(panel,query,link){
  const renderer=L.canvas({pane:'roads',padding:.2})
  let roads=[]
  data('roads').then(rows=>{
-  if(!panel.isConnected)return
+ if(!panel.isConnected)return
   roads=rows
   draw()
  }).catch(()=>{if(panel.isConnected)el('.sources').prepend('Street layer unavailable. ')})
@@ -90,12 +94,37 @@ export async function explore(panel,query,link){
  let selected='',origin,pin,locationName='',focused='',postal=false,community=false
  const byArea=Object.fromEntries(names.map(n=>[n,[]]))
  for(const p of places)byArea[p[5]]?.push(p)
- const style=n=>({weight:n===selected?3:!directory[n]&&map.getZoom()<10?.3:1,color:'#196653',fillColor:map.getZoom()<11?"#a8d9c3":"#74c394",fillOpacity:map.getZoom()>=14?.012:n===selected?.21:map.getZoom()>=13?.045:.45})
+ const style=n=>crimeOn()?{weight:selected===n?3:1,color:"#62434b",fillColor:statsFor(n)?.color||"#ddd",fillOpacity:statsFor(n)?.72:.1}:({weight:n===selected?3:!directory[n]&&map.getZoom()<10?.3:1,color:'#196653',fillColor:map.getZoom()<11?"#a8d9c3":"#74c394",fillOpacity:map.getZoom()>=14?.012:n===selected?.21:map.getZoom()>=13?.045:.45})
  const ids=arr=>[...new Set(arr.flatMap(p=>p[6]))].sort((a,b)=>a-b)
  function summary(n){
   const a=byArea[n]
-  return `<b>${esc(n)}</b><br>${a.filter(p=>p[0]===0).length} schools · ${a.filter(p=>p[0]===6).length} parks · ${a.filter(p=>p[0]===1).length} grocery listings<br>${directory[n]?a.filter(p=>p[0]===5).length+' bus stops':ids(a).length+' TTC routes with stops'}`
+  const pop=population(tps,n)
+  const title='<b>'+esc(n)+'</b><br>'+(pop?pop+'<br>':'')
+  if(crimeOn())return title+police.description(n)
+  return title+`${a.filter(p=>p[0]===0).length} schools · ${a.filter(p=>p[0]===6).length} parks · ${a.filter(p=>p[0]===1).length} grocery listings<br>${directory[n]?a.filter(p=>p[0]===5).length+' bus stops':ids(a).length+' TTC routes with stops'}`
  }
+ const police=policeLayer(tps,el('#crime'))
+ let mode=''
+ const crimeOn=()=>mode==='crime'&&police
+ const statsFor=n=>crimeOn()?police.stats(n):null
+ function switchMode(next){
+  mode=next===mode?'':next
+  for(const button of panel.querySelectorAll('[data-mode]')){
+   const key=button.dataset.mode
+   button.setAttribute('aria-pressed',String(mode===key))
+   el('#'+key).hidden=mode!==key
+  }
+  map.closePopup()
+  focused=''
+  if(mode!=='activity'){
+   for(const box of panel.querySelectorAll('#activity input:checked'))box.click()
+  }else if(!el('#activity input:checked'))el('#activity input').click()
+  if(el('#festivals').checked!==(mode==='calendar'))el('#festivals').click()
+  draw()
+  show()
+ }
+ for(const button of panel.querySelectorAll('[data-mode]'))button.onclick=()=>switchMode(button.dataset.mode)
+ if(police)police.select.onchange=()=>{draw();show()}
  for(const n of names){
   const layer=L.geoJSON(areas[n],{style:()=>style(n)}).addTo(map)
   boundaries[n]=layer
@@ -106,7 +135,7 @@ export async function explore(panel,query,link){
   })
   layer.on('mouseout',()=>tip.remove())
   map.on('zoomstart',()=>tip.remove())
-  layer.on('mouseover',()=>layer.setStyle({fillOpacity:map.getZoom()>=14?.04:.36}))
+  layer.on('mouseover',()=>layer.setStyle({fillOpacity:crimeOn()?.85:map.getZoom()>=14?.04:.36}))
   layer.on('mouseout',()=>layer.setStyle(style(n)))
   layer.on('click',()=>{if(!notes.placing&&(!locationName||n!==selected))select(n)})
  }
@@ -138,8 +167,9 @@ export async function explore(panel,query,link){
   }
   drawRoads(z,view,boxes)
   regional(z,view,active[6],drawRoads,boxes)
+  if(mode&&mode!=='layers')return
   for(const [id,[k,name,paths]] of Object.entries(routes)){
-   if(!active[k]||(focused?focused!==id:z<(k===5?14:k===4?12:11.5)))continue
+   if(!active[k]||(focused?focused!==id:z<(k===5?14:k===4?14:13)))continue
    L.polyline(paths,{color:colors[k],weight:focused?5:k===5?2:4,opacity:focused?.9:.52,interactive:false}).addTo(tracks)
   }
   for(const p of places){
@@ -165,6 +195,10 @@ export async function explore(panel,query,link){
  const torontoView=L.latLngBounds([43.625,-79.51],[43.81,-79.27])
  let cityView=true
  function show(){
+  if(!origin&&crimeOn()){
+   near.innerHTML='<small>TORONTO POLICE SERVICE</small><h2>'+esc(police.select.value)+'</h2><p>Choose a neighbourhood for its report count and population. Darker shading means more reports per 1,000 residents.</p><p>Totals cover '+tps.start+' to '+tps.end+'. Grey areas are outside Toronto.</p>'
+   return
+  }
   if(!origin){
    near.innerHTML=cityView
     ? '<small>TORONTO &amp; NORTH YORK</small><h2>Explore neighbourhoods</h2><p>Choose a neighbourhood or search a home address to see nearby places.</p><p>Use Full GTA to see the wider region.</p>'
@@ -181,6 +215,8 @@ export async function explore(panel,query,link){
   const dist=p=>map.distance(origin,[p[1],p[2]])
   arr.sort((a,b)=>dist(a)-dist(b))
   near.innerHTML=`<small>${community?'COMMUNITY MARKER':postal?'APPROXIMATE POSTAL AREA':locationName?'WITHIN 1 KM':directory[selected]?'REGIONAL AREA':'NEIGHBOURHOOD'}</small><h2>${esc(locationName||selected)}</h2>
+   ${population(tps,selected)?`<p class="popLine">${population(tps,selected)}</p>`:''}
+   ${crimeOn()?`<p class="crimeSummary">${police.description(selected)}</p>`:''}
    ${selected?`<a href="${link(selected)}">${esc(selected)} · Reviews →</a>`:''}
    <p>${community?'Within 1 km of this community marker. Reviews cover the municipality.':postal?'Within 1 km of the postal centre. Enter a street address to locate a home.':locationName?'Straight-line distances from this address':'Distances from a central point in the area'}</p>`
   if(locationName){
@@ -234,7 +270,7 @@ export async function explore(panel,query,link){
    const items=arr.filter(p=>p[0]===k)
    const group=document.createElement('details')
    group.innerHTML=`<summary style="--ink:${colors[k]}">${t} · ${items.length}${k===2?' platforms':k===8||k>=3&&k<=5?' stops':''}</summary>`
-   group.open=k===6&&!!items.length
+   group.open=false
    if(k===6)group.className='parkList'
    if(!items.length)group.append('No listings in this area.')
    for(const p of items.slice(0,50)){
