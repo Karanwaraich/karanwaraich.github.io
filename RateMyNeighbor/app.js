@@ -15,11 +15,42 @@ const names=Object.keys(areas).sort()
 const link=name=>'#area/'+encodeURIComponent(name)
 const focus=Object.keys(guides).sort()
 const photos=[
- [5,'Annex','The Annex','Tree canopy and downtown skyline above the Annex'],
- [2,'North Riverdale','Riverdale Park East','The skyline across Riverdale Park East'],
- [17,'Willowdale West','Mel Lastman Square','Mel Lastman Square in North York'],
- [6,'Annex','The Annex, Toronto','Brick homes along a street in the Annex'],
- [0,'Avondale','Yonge & Sheppard','Looking north on Yonge at Sheppard']
+ [
+  "waterfront",
+  "Harbourfront-CityPlace",
+  "Toronto waterfront",
+  "Golden light over the CN Tower and Lake Ontario"
+ ],
+ [
+  "cabbagetown",
+  "Cabbagetown-South St.James Town",
+  "Cabbagetown",
+  "Victorian homes beneath mature trees in Cabbagetown"
+ ],
+ [
+  "square",
+  "Yonge-Bay Corridor",
+  "Nathan Phillips Square",
+  "Skaters at dusk in Nathan Phillips Square"
+ ],
+ [
+  "college",
+  "University",
+  "University College",
+  "University College framed by autumn foliage"
+ ],
+ [
+  "humber",
+  "Humber Bay Shores",
+  "Humber Bay",
+  "Humber Bay Arch Bridge beside Lake Ontario"
+ ],
+ [
+  "islands",
+  "St Lawrence-East Bayfront-The Islands",
+  "Toronto Islands",
+  "The Toronto skyline across the water at sunset"
+ ]
 ]
 const toggle=$('#menuToggle')
 function closeNav(){toggle.setAttribute('aria-expanded','false')}
@@ -30,11 +61,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&toggle.getAttribute
 $('#search input').addEventListener('focus',()=>{
  if(matchMedia('(max-width:650px)').matches)$('#search').scrollIntoView({block:'start'})
 })
-let slide=3
+let slide=0
 function showPhoto(delta){
  slide=(slide+delta+photos.length)%photos.length
  const [file,name,label,alt]=photos[slide]
  $('#view').src='./images/local-'+file+'.jpg'
+ $('#view').dataset.scene=file
  $('#view').alt=alt
  $('#caption').textContent=label+' →'
  $('#caption').href=link(name)
@@ -51,9 +83,11 @@ function browse(){
  detail.hidden=false
  detail.innerHTML=`<a href="./">← Home</a><h1>Neighbourhoods</h1>
  <p>Toronto &amp; North York · <a href="#finder">Find a match &amp; view shortlist →</a> · <a href="#map">View the full GTA map →</a></p>
+ <div class="photoGuides">${photos.slice(1,4).map(([file,name,label,alt])=>`<a href="${link(name)}"><img src="./images/local-${file}.jpg" alt="${alt}"><span>${label} ↗</span></a>`).join('')}</div>
  <input id="filter" type="search" placeholder="Filter by name" aria-label="Filter neighbourhoods">
  <div id="directory"></div>`
  const filter=$('#filter')
+ filter.addEventListener('input',()=>{$('.photoGuides').hidden=!!filter.value.trim()})
  function render(){
   const matches=focus.filter(n=>n.toLowerCase().includes(filter.value.trim().toLowerCase()))
   $('#directory').innerHTML=matches.map(n=>`<a href="${link(n)}">${n} <small>→</small></a>`).join('')||'No neighbourhoods found.'
@@ -145,12 +179,19 @@ async function toolsPage(page,id){
 
 let version=0
 async function route(){
+  const page=location.hash.split('/')[0]
+  detail.dataset.page=page.slice(1)
+  const scene=photos.find(([,name])=>link(name)===location.hash)?.[0]||({'#compare':'islands','#news':'square','#calculator':'cabbagetown','#finder':'humber'})[page]
+  if(scene)detail.style.setProperty('--scene','url("./images/local-'+scene+'.jpg")')
+  else detail.style.removeProperty('--scene')
+  detail.classList.toggle('photographic',!!scene)
   for(const a of document.querySelectorAll('nav a')){
     if(a.hash===location.hash)a.setAttribute('aria-current','page')
     else a.removeAttribute('aria-current')
   }
   dispose?.()
   dispose=null
+  detail.replaceChildren()
   const id=++version
   const name=names.find(n=>link(n)===location.hash)
   $('#home').hidden=!!name

@@ -122,4 +122,8 @@ The civic point screen uses City of Toronto zoning, heritage address text, permi
 
 ## Mobile landing page
 
-The homepage opens on the Annex streetscape. Use the arrow controls to switch photos, select the caption for a local guide or enter a civic address, neighbourhood or postal code. The compact menu opens at widths up to 1120 px. Check keyboard dismissal, touch targets, suggestions, city news and a complete address search when changing the layout. The Raleway Light heading uses a self-hosted font under the SIL Open Font License in images/raleway-license.txt.
+The homepage opens on a golden-hour Toronto waterfront aerial. Use the arrow controls to switch photos, select the caption for a local guide or enter a civic address, neighbourhood or postal code. The compact menu opens at widths up to 1120 px. Check keyboard dismissal, touch targets, suggestions, city news and a complete address search when changing the layout. The Raleway Light heading uses a self-hosted font under the SIL Open Font License in images/raleway-license.txt.
+
+## Site photography and layout
+
+Six Toronto images appear in the gallery. The photography credits in the footer link to the sources and licences. Explore has three linked photographic guides. Entering a filter hides the photos to keep results visible. Individual guides use photography only for matching locations. Editorial pages, map controls, financing tools and reports share the forest green and ivory palette, Raleway headings and serif wordmark. The print layout keeps a light background. Test direct routes, rapid map navigation, narrow screens and report printing when updating the shared styles.

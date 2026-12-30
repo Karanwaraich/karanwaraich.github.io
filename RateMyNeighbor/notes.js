@@ -54,6 +54,7 @@ export function attachNotes(map,areaAt){
   L.popup({maxWidth:260}).setLatLng([note.lat,note.lng]).setContent(box).openOn(map)
  }
  async function refresh(openId){
+  if(closed)return
   const current=++version
   const b=map.getBounds()
   try{
@@ -95,7 +96,8 @@ export function attachNotes(map,areaAt){
   form.querySelector('textarea').focus({preventScroll:true})
  }
  map.on('click',e=>{if(placing)write(e.latlng)})
- map.on('moveend',()=>{clearTimeout(timer);timer=setTimeout(refresh,300)})
+ const moved=()=>{clearTimeout(timer);timer=setTimeout(refresh,300)}
+ map.on("moveend",moved)
  const poll=setInterval(()=>{if(!document.hidden&&!placing)refresh()},45000)
- return {get placing(){return placing},reset:()=>arm(false),destroy(){closed=true;clearInterval(poll);clearTimeout(timer)}}
+ return {get placing(){return placing},reset:()=>arm(false),destroy(){closed=true;map.off("moveend",moved);clearInterval(poll);clearTimeout(timer)}}
 }

@@ -149,6 +149,7 @@ export async function explore(panel,query,link){
   places.push(park)
  }
  function draw(){
+  if(!panel.isConnected)return
   drawLand(active[6])
   points.clearLayers()
   tracks.clearLayers()
@@ -452,5 +453,5 @@ export async function explore(panel,query,link){
   window.removeEventListener('keydown',escapeReport)
   window.removeEventListener('beforeprint',preparePrint)
   window.removeEventListener('afterprint',restoreMap)
-  stopEvents();stopActivity();notes.destroy();hide();map.remove()}
+  map.off("moveend",draw);stopEvents();stopActivity();notes.destroy();hide();map.remove()}
 }
