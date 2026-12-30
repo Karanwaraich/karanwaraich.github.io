@@ -219,8 +219,8 @@ export async function explore(panel,query,link){
   near.innerHTML=`<small>${community?'COMMUNITY MARKER':postal?'APPROXIMATE POSTAL AREA':locationName?'NEAR THIS ADDRESS':directory[selected]?'REGIONAL AREA':'NEIGHBOURHOOD'}</small><h2>${esc(locationName||selected)}</h2>
    ${population(tps,selected)?`<p class="popLine">${population(tps,selected)}</p>`:''}
    ${crimeOn()?`<p class="crimeSummary">${police.description(selected)}</p>`:''}
-   ${selected?`<a href="${link(selected)}">${esc(selected)} · Reviews →</a>`:''}
-   <p>${community?'Distances from this community marker. Reviews cover the municipality.':postal?'Distances from the postal centre. Enter a street address to locate a home.':locationName?'Straight-line distances from this address':'Distances from a central point in the area'}</p>`
+   ${selected?`<a href="${link(selected)}">${esc(selected)} · Local guide →</a>`:''}
+   <p>${community?'Distances from this community marker. Guides cover the municipality.':postal?'Distances from the postal centre. Enter a street address to locate a home.':locationName?'Straight-line distances from this address':'Distances from a central point in the area'}</p>`
   if(locationName){
    const controls=document.createElement('div')
    controls.className='locationTools'
@@ -265,7 +265,7 @@ export async function explore(panel,query,link){
     near.append(property)
    }
    const hint=document.createElement('p')
-   hint.textContent='Choose “Add a note”, then tap a spot. Open a yellow pin to vote.'
+   hint.textContent='Choose “Add a note”, then tap a spot. Open a yellow pin to read a local note.'
    near.append(hint)
   }
   if(directory[selected]){

@@ -34,28 +34,21 @@ export function attachNotes(map,areaAt){
   box.firstChild.textContent=note.area+' · '+new Date(note.created*1000).toLocaleDateString('en-CA')
   box.querySelector('p').textContent=note.body
   const buttons=box.querySelector('div')
-  function button(label,action,value){
+  function button(label,action){
    const b=document.createElement('button')
    b.textContent=label
-   if(action==='vote'){
-    b.setAttribute('aria-pressed',String(note.vote===value))
-    b.setAttribute('aria-label',(value===1?'Thumbs up':'Thumbs down')+' '+label.split(' ')[1])
-    b.disabled=!!note.mine
-   }
    b.onclick=async()=>{
     if(action==='delete'&&!confirm('Delete your public note?'))return
     b.disabled=true
     try{
-     await api(action,{id:note.id,value:value===note.vote?0:value})
+     await api(action,{id:note.id})
      if(closed)return
      map.closePopup()
-     await refresh(action==='vote'?note.id:null)
+     await refresh()
     }catch{b.disabled=false;box.lastChild.textContent='Could not save. Try again.'}
    }
    buttons.append(b)
   }
-  button('👍 '+note.ups,'vote',1)
-  button('👎 '+note.downs,'vote',-1)
   if(note.mine)button('Delete','delete')
   else button('Report','flag')
   L.popup({maxWidth:260}).setLatLng([note.lat,note.lng]).setContent(box).openOn(map)

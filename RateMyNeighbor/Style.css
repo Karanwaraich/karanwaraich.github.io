@@ -239,7 +239,7 @@ figcaption button{background:var(--paper);color:var(--text);border-radius:50%}
 #near button,#choices button,#directory a:hover{color:var(--accent)}
 .guide,.grid>*{background:#f0eee7}
 dialog{padding:32px;background:var(--paper);border-radius:10px;box-shadow:0 20px 90px #1113}
-dialog:before{display:block;content:"Rate My Neighborhood";margin-bottom:18px}
+dialog:before{display:block;content:"KnowMyNeighbourhood";margin-bottom:18px}
 dialog h2{font-size:40px}
 dialog p{color:#555660}
 dialog .google{border:0;padding:16px}
@@ -322,7 +322,6 @@ nav a[href="#calculator"]{border-left:1px solid var(--rule);padding-left:18px}
 @media(max-width:880px){.briefGrid,.rateDesk{grid-template-columns:1fr}#observations{justify-content:flex-start;gap:30px}.briefLink h3{font-size:21px}}
 .scoreline,.scoreline span{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .scoreline{justify-content:space-between}
-.scoreline strong,.accessStats strong{margin:0;color:#155b4e;font-size:20px}
 .accessStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:12px;padding:18px 0;margin:12px 0;border-block:1px solid #d4cfc4;font-size:14px}
 .accessStats strong{margin-top:6px}
 .guide details p{font:16px/1.55 Arial,sans-serif!important}
@@ -436,3 +435,6 @@ figcaption{padding:65px max(5vw,calc(50vw - 630px)) 24px;background:linear-gradi
 }
 
 #compareSaved{color:var(--accent);font-weight:bold}
+
+.brand{font-size:clamp(18px,2vw,23px);letter-spacing:-.9px}
+#reviews .row{flex-wrap:wrap}

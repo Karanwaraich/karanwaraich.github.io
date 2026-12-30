@@ -8,7 +8,7 @@ export function finder(panel,focus,link,compare){
  panel.innerHTML=`<div class="eyeline">Toronto &amp; North York</div><h1>What matters near home?</h1>
  <p>Choose your priorities to rank ${focus.length} neighbourhoods. Each percentage shows how many sampled postal centres have a mapped destination within the distance shown.</p>
  <div id="priority">${measures.map((m,i)=>`<label><input type="checkbox" ${i<2?'checked':''}>${m}</label>`).join('')}</div>
- <p class="fine">Match is the average of your selected percentages. Distances are straight lines. School proximity does not establish eligibility.</p>
+ <p class="fine">Coverage is the average of your selected percentages. Distances are straight lines. School proximity does not establish eligibility.</p>
  <div class="shortline"><label><input type="checkbox" id="onlySaved"> Shortlist only</label><a id="compareSaved" href="#compare" hidden>Compare top two saved →</a><span role="status"></span></div>
  <div id="ranked"></div><button id="expandList">Show more</button>`
  let saved=new Set()
@@ -18,18 +18,18 @@ export function finder(panel,focus,link,compare){
  let limit=9,stored=true
  function render(){
   const selected=boxes.map((b,i)=>b.checked?i:-1).filter(i=>i>=0)
-  const score=n=>selected.reduce((v,i)=>v+access[n][2+i],0)/selected.length
+  const coverage=n=>selected.reduce((v,i)=>v+access[n][1+i],0)/selected.length
   const rows=focus.filter(n=>!$('#onlySaved').checked||saved.has(n))
-  rows.sort((a,b)=>score(b)-score(a)||access[b][0]-access[a][0]||a.localeCompare(b))
+  rows.sort((a,b)=>coverage(b)-coverage(a)||a.localeCompare(b))
   $('.shortline span').textContent=saved.size+' saved '+(stored?'on this device':'for this visit')
   const shortlist=rows.filter(n=>saved.has(n)).slice(0,2)
   $('#compareSaved').hidden=shortlist.length<2||!selected.length
   $('#compareSaved').onclick=()=>compare(shortlist)
   $('#expandList').hidden=!selected.length||rows.length<=limit
   $('#ranked').innerHTML=!selected.length?'Choose at least one priority.':rows.slice(0,limit).map(n=>`<section>
-   <div class="match">${Math.round(score(n))}% match</div>
+   <div class="match">${Math.round(coverage(n))}% average coverage</div>
    <h2><a href="${link(n)}">${n} →</a></h2>
-   ${selected.map(i=>`<div class="measure"><span>${measures[i]}</span><b>${access[n][2+i]}%</b></div>`).join('')}
+   ${selected.map(i=>`<div class="measure"><span>${measures[i]}</span><b>${access[n][1+i]}%</b></div>`).join('')}
    <button data-save="${focus.indexOf(n)}" aria-pressed="${saved.has(n)}">${saved.has(n)?'Saved ✓':'+ Shortlist'}</button></section>`).join('')||'Your shortlist is empty. Turn off Shortlist only to browse all results.'
  }
  panel.onchange=()=>{limit=9;render()}

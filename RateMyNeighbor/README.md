@@ -1,10 +1,10 @@
-# Rate My Neighborhood
+# KnowMyNeighbourhood
 
 The homepage and Explore directory feature 96 neighbourhoods in the former Toronto, North York and East York areas, including the Beaches and Don Valley. The full GTA is available on Map. Existing links, saved reviews and map notes keep their original identifiers.
 
-## Editorial reviews and photography
+## Neighbourhood guides and photography
 
-Each featured profile has an original editorial review in `guides.js`. Local observations draw on mapped streets, parks and transit. Check routes against [OpenStreetMap](https://www.openstreetmap.org/) and local schedules. Only resident submissions affect community ratings.
+Each featured profile has an original local guide in `guides.js`. Local observations draw on mapped streets, parks and transit. Check routes against [OpenStreetMap](https://www.openstreetmap.org/) and local schedules. Residents can share written perspectives.
 
 Housing mix and commuting figures come from [Toronto’s 2021 Neighbourhood Profiles](https://open.toronto.ca/dataset/neighbourhood-profiles/). Match on neighbourhood number, divide the largest structural housing category by occupied private dwellings and public transit commuters by all commuters in the main mode table. Round to whole percentages. Pandemic-era commute data may differ from current patterns.
 
@@ -12,7 +12,7 @@ The homepage shows a single photo at a time. The credits below it link to the Wi
 
 ## Greater Toronto Area coverage
 
-[Open Rate My Neighborhood](https://karanwaraich.github.io/RateMyNeighbor/). Open Map to search all 25 municipalities. Toronto retains 158 official neighbourhood profiles. The other 24 municipalities and two First Nations census subdivisions have their own profiles. Named community markers such as Unionville open local maps. Reviews and comparisons there use the containing municipality or census subdivision. Regional boundaries are generalized and are unsuitable for legal or property decisions.
+[Open KnowMyNeighbourhood](https://karanwaraich.github.io/RateMyNeighbor/). Open Map to search all 25 municipalities. Toronto retains 158 official neighbourhood profiles. The other 24 municipalities and two First Nations census subdivisions have their own profiles. Named community markers such as Unionville open local maps. Contributions and comparisons there use the containing municipality or census subdivision. Regional boundaries are generalized and are unsuitable for legal or property decisions.
 
 Search a civic address with the municipality to distinguish duplicate street names. The regional index adds 978,693 address records and 66,989 postal codes from the National Address Register. Postal markers are approximate. Coverage varies and some addresses are missing, particularly on Georgina Island. No individual civic records were available for the Chippewas of Georgina Island First Nation census subdivision in the selected extract.
 
@@ -30,21 +30,21 @@ Select **Sign in**, continue to ChatGPT and select **Continue with Google** on t
 
 Select **Add a note** on the map, choose a point inside the GTA and enter up to 400 characters. Pins are public. Avoid names, exact home addresses and personal information. Yellow pins show notes in the visible map area. The map requests the latest 200 matches after navigation and refreshes every 45 seconds while visible. Zoom in to narrow the results.
 
-Each browser stores a random key in local storage on the current site. The database stores a hash of the key. You can delete your own notes from the same browser and origin. Clearing site data or switching domains loses that ability. There is no account requirement for notes. Browser identifiers cannot enforce one vote per person.
+Each browser stores a random key in local storage on the current site. The database stores a hash of the key. You can delete your own notes from the same browser and origin. Clearing site data or switching domains loses that ability. There is no account requirement for notes.
 
-Thumbs up and thumbs down are mutually exclusive. Tap the selected vote again to withdraw it. Authors cannot vote on their own notes from the same browser. Reporting hides a note for the reporter and three separate browser reports hide it from public results. The posting limit is ten notes per browser per hour.
+Reporting hides a note for the reporter and three separate browser reports hide it from public results. The posting limit is ten notes per browser per hour.
 
 The notes service accepts the visible map bounds, browser key and requested action. Adding a note sends its public coordinates, neighbourhood and text. Address queries are processed locally. Clicking a REALTOR.ca link shares the address and coordinates with REALTOR.ca for a nearby listings search. The map does not supply verified sale history, appraisals or a guarantee of a listing.
 
 ## Explore the GTA
 
-[Open Rate My Neighborhood](https://karanwaraich.github.io/RateMyNeighbor/). The six illustrated scenes are artistic interpretations of the featured neighbourhoods. Search a GTA street address for building outlines and amenities within one kilometre. Postal-code centres are approximate. Distances are straight-line estimates. Select a neighbourhood to read reviews or compare ratings. Review submission and reporting open the hosted review portal.
+[Open KnowMyNeighbourhood](https://karanwaraich.github.io/RateMyNeighbor/). The six illustrated scenes are artistic interpretations of the featured neighbourhoods. Search a GTA street address for building outlines and amenities within one kilometre. Postal-code centres are approximate. Distances are straight-line estimates. Select a neighbourhood to read reviews or compare ratings. Review submission and reporting open the hosted community portal.
 
 ## Data and deployment
 
 Contains information licensed under the [Open Government Licence – Toronto](https://open.toronto.ca/open-data-licence/). Postal locations adapted from Statistics Canada, National Address Register, December 2026. See the [Statistics Canada Open Licence](https://www.statcan.gc.ca/en/terms-conditions/open-licence). School locations do not determine admission. Grocery listings are partial and transit represents a schedule snapshot.
 
-GitHub Pages serves this folder from the portfolio repository. The review portal and shared notes use a separate hosted database. Maintain relative asset paths and update this guide alongside feature changes.
+GitHub Pages serves this folder from the portfolio repository. The community portal and shared notes use a separate hosted database. Maintain relative asset paths and update this guide alongside feature changes.
 
 ## Toronto activity
 
@@ -74,20 +74,22 @@ City headlines link to Toronto’s news releases. Submitting a six-character Tor
 
 The manual Refresh Toronto map workflow also runs briefing.py to update briefing.json from Toronto’s RSS feed and Bank of Canada Valet series V80691311 (bank prime) and V39079 (overnight target). The dates beside the rates are observation dates. Banks set their own prime. The 2027 decision calendar and December 2026 TD Economics outlook are editorial entries in briefing.js. Review those separately when new guidance is available. The forecast expires at the January decision.
 
-## Editorial access ratings
+## Local access data
 
-Each of the 184 profiles has one editorial review. The 96 featured guides use guides.js, and the other 88 use areaReviews.js. Scores are computed separately from the resident database. Run python access.py in the source checkout with NumPy, SciPy and Shapely 2 to rebuild access.js after changing the underlying map data.
+Each of the 184 profiles has one local guide. The 96 featured guides use guides.js, and the other 88 use areaReviews.js.  Run python access.py in the source checkout with NumPy, SciPy and Shapely 2 to rebuild access.js after changing the underlying map data.
 
-For each distinct postal centre within an area, measure straight-line proximity to transit (400 m), parks (500 m), schools (800 m) and mapped groceries (1 km). Each category contributes half the fraction within its threshold plus half the fraction within half that threshold. Add one and round once to one decimal. Counts below ten are flagged. If no postal centre exists the single map centre is marked explicitly. Listings are incomplete, especially for rural areas. This is a geographic convenience measure, not a measure of safety or community quality.
+For each distinct postal centre within an area, measure straight-line proximity to transit (400 m), parks (500 m), schools (800 m) and mapped groceries (1 km). Counts below ten are flagged. If no postal centre exists the single map centre is marked explicitly. Listings are incomplete, especially for rural areas. This is a geographic convenience measure, not a measure of safety or community quality.
 
 ## Crime and population
 
 Open Map and choose Places, Permits, Events or Crime. Click the active tab to close it. Permit popups show one filing per page. Crime colours show counts per 1,000 projected residents for one selected category, rounded to one decimal. Select a Toronto neighbourhood for the count, period and population. The layer covers all 158 Toronto neighbourhoods. No TPS coverage is inferred elsewhere.
 
-The manual Toronto workflow runs safety.py. It groups [Toronto Police Service year-to-date data](https://www.arcgis.com/home/item.html?id=cd594c082591479887f54eef41394b36) by neighbourhood and category using COUNT_ and the reported dates. No incident coordinates are stored. Unassigned records are excluded. The newest complete POPULATION field in [TPS neighbourhood crime rates](https://www.arcgis.com/home/item.html?id=ea0cfecdb1de416884e6b0bf08a9e195) provides Environics Analytics projections. Data contains information licensed under the [Open Government Licence – Ontario](https://www.ontario.ca/page/open-government-licence-ontario). Reporting patterns, visitor traffic, population estimates and small numbers affect interpretation. These data do not determine personal risk or editorial ratings.
+The manual Toronto workflow runs safety.py. It groups [Toronto Police Service year-to-date data](https://www.arcgis.com/home/item.html?id=cd594c082591479887f54eef41394b36) by neighbourhood and category using COUNT_ and the reported dates. No incident coordinates are stored. Unassigned records are excluded. The newest complete POPULATION field in [TPS neighbourhood crime rates](https://www.arcgis.com/home/item.html?id=ea0cfecdb1de416884e6b0bf08a9e195) provides Environics Analytics projections. Data contains information licensed under the [Open Government Licence – Ontario](https://www.ontario.ca/page/open-government-licence-ontario). Reporting patterns, visitor traffic, population estimates and small numbers affect interpretation. These data do not determine personal risk.
 
 ## Discovery and reports
 
-Use #finder to rank featured neighbourhoods by average postal-centre coverage across selected amenities. Ties use editorial access, then area name. The shortlist uses browser storage on this device only. Clearing site data removes it.
+Use #finder to rank featured neighbourhoods by average postal-centre coverage across selected amenities. Ties use alphabetical order. The shortlist uses browser storage on this device only. Clearing site data removes it.
 
 Select an address or postal code on Map to change the nearby radius (500 m, 1 km or 2 km). The ring and report use direct distance, independent of the map viewport. The printable report includes nearby counts, nearest matches, the local guide and available neighbourhood-wide police counts. Use the browser print dialogue to save a PDF. School locations do not establish catchments.
+
+KnowMyNeighbourhood retains the previous public URLs and account records. Profiles use written perspectives and measured amenity coverage. Legacy numeric scores and votes are excluded from display and API results.

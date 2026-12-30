@@ -12,7 +12,6 @@ const $ = s=>document.querySelector(s)
 const areas=await fetch('./areas.json').then(r=>r.json())
 Object.assign(areas,profiles)
 const names=Object.keys(areas).sort()
-const metrics=['Overall','Walkability','Public transit','Parks & green space','Safety','Affordability']
 const link=name=>'#area/'+encodeURIComponent(name)
 const focus=Object.keys(guides).sort()
 const photos=[
@@ -48,28 +47,23 @@ function browse(){
  const filter=$('#filter')
  function render(){
   const matches=focus.filter(n=>n.toLowerCase().includes(filter.value.trim().toLowerCase()))
-  $('#directory').innerHTML=matches.map(n=>`<a href="${link(n)}">${n} <small>★ ${access[n][0].toFixed(1)} →</small></a>`).join('')||'No neighbourhoods found.'
+  $('#directory').innerHTML=matches.map(n=>`<a href="${link(n)}">${n} <small>→</small></a>`).join('')||'No neighbourhoods found.'
  }
  filter.oninput=render
  render()
 }
-function rating(name){
- const [score,count]=access[name]
- return '★ '+score.toFixed(1)+' / 5'+(count<10?' · limited data':'')
-}
 function guide(name){
- const [,count,...shares]=access[name]
+ const [count,...shares]=access[name]
  const [review,share,type,transit]=guides[name]||[reviewsByArea[name]]
  const categories=['Transit · 400 m','Park · 500 m','School · 800 m','Groceries · 1 km']
  const coverage=count?count.toLocaleString('en-CA')+' mapped postal centres':'One map centre only · no postal samples'
  return `<section class="guide">
- <div class="scoreline"><b>Editorial review · December 2026</b><span>Local access <strong>${rating(name)}</strong></span></div>
+ <b>Neighbourhood guide · December 2026</b>
  <p>${review}</p>
  ${share?`<p>In 2021, ${share}% of occupied homes were ${type}. Public transit was the main way to work for ${transit}% of commuters.</p>`:''}
  <small>${coverage}. ${count<10?'Limited coverage makes this estimate unsuitable for comparing communities. ':''}${count?'Share within each distance of a mapped location.':'These results describe the centre point alone.'}</small>
  <div class="accessStats">${categories.map((c,i)=>`<div>${c}<strong>${count?shares[i]+'%':shares[i]?'Mapped nearby':'No match'}</strong></div>`).join('')}</div>
- <details><summary>How we rated local access</summary>
- <p>We start at 1 out of 5. Each category adds up to one point. Half comes from the share of sampled points within the distance shown and half from the share within half that distance. We round the final score to one decimal.</p>
+ <details><summary>About the local access data</summary>
  <p>Distances are straight lines from approximate postal centres. Stops count regardless of frequency. Park points can differ from entrances. Grocery and regional listings are incomplete. Postal centres have equal weight regardless of population. This measures mapped convenience only. Resident opinions, safety and affordability are separate.</p>
  <small>December 2026 map data · <a href="https://open.toronto.ca/">Toronto Open Data</a> (TTC, schools, parks and DineSafe) · <a href="https://www.openstreetmap.org/search?query=${encodeURIComponent(name+', Ontario')}">OpenStreetMap</a> · Statistics Canada National Address Register${share?' · <a href="https://open.toronto.ca/dataset/neighbourhood-profiles/">Toronto neighbourhood profiles</a> (pandemic-era commuting)':''}</small>
  </details></section>`
@@ -97,11 +91,6 @@ async function reviews(name){
  if(!response.ok)throw Error('Reviews unavailable')
  return response.json()
 }
-function average(rows,i){
- const values=rows.map(r=>r.scores[i]).filter(Number.isFinite)
- return values.length?(values.reduce((a,b)=>a+b,0)/values.length).toFixed(1):'—'
-}
-const note='<p>Community ratings out of 5. Safety and affordability reflect personal impressions. A dash means no ratings yet.</p>'
 async function toolsPage(page,id){
  detail.innerHTML='<a href="./">← Home</a><h1></h1><div id="panel"></div>'
  const panel=$('#panel')
@@ -129,19 +118,16 @@ async function toolsPage(page,id){
   const second=savedPair?.[1]||(first==='The Beaches'?'Annex':'The Beaches')
   savedPair=null
   const select=n=>`<select aria-label="Neighbourhood">${names.map(x=>`<option ${x===n?'selected':''}>${x}</option>`).join('')}</select>`
-  panel.innerHTML='<p>Percentages show the share of sampled points near each amenity. See each profile for coverage limits.</p>'+note+'<div class="pair">'+select(first)+select(second)+'</div><div id="results"></div>'
-  let request=0
-  panel.onchange=async()=>{
-   const seq=++request
+  panel.innerHTML='<p>Percentages show the share of sampled points near each amenity. See each profile for coverage limits.</p><div class="pair">'+select(first)+select(second)+'</div><div id="results"></div>'
+  panel.onchange=()=>{
    const pair=Array.from(panel.querySelectorAll('select'),s=>s.value)
    const out=panel.querySelector('#results')
    if(pair[0]===pair[1])return out.textContent='Choose two different neighbourhoods.'
-   out.textContent='Loading…'
-   try{
-    const rows=await Promise.all(pair.map(reviews))
-    if(seq!==request)return
-    out.innerHTML='<table><tr><th>Neighbourhood</th>'+pair.map((n,i)=>`<th><a href="${link(n)}">${n} →</a></th>`).join('')+'</tr><tr><th>Editorial access</th>'+pair.map(n=>'<td>'+rating(n)+'</td>').join('')+'</tr>'+['Transit · 400 m','Parks · 500 m','Schools · 800 m','Groceries · 1 km'].map((label,i)=>'<tr><th>'+label+'</th>'+pair.map(n=>'<td>'+access[n][2+i]+'%</td>').join('')+'</tr>').join('')+'<tr><th>Resident reviews</th>'+rows.map(r=>'<td>'+r.length+'</td>').join('')+'</tr>'+metrics.map((m,i)=>`<tr><th>${m}</th>${rows.map(r=>'<td>'+average(r,i)+'</td>').join('')}</tr>`).join('')+'</table>'
-   }catch{out.textContent='Could not load ratings.'}
+   const row=(label,value)=>`<tr><th>${label}</th>${pair.map(n=>`<td>${value(n)}</td>`).join('')}</tr>`
+   const fields=['Transit · 400 m','Parks · 500 m','Schools · 800 m','Groceries · 1 km']
+   out.innerHTML='<table><tr><th>Neighbourhood</th>'+pair.map(n=>`<th><a href="${link(n)}">${n} →</a></th>`).join('')+'</tr>'+
+    row('Postal centres',n=>access[n][0]<10?'Limited data':access[n][0])+
+    fields.map((m,i)=>row(m,n=>access[n][0]?access[n][1+i]+'%':'—')).join('')+'</table>'
   }
   panel.onchange()
  }
@@ -179,7 +165,7 @@ async function route(){
   if(!name)return
   sessionStorage.area=name
 
-  detail.innerHTML=`<a href="./">← Home</a><p>${directory[name]||'Toronto'} · Ontario</p><h1>${name}</h1><a id="local" href="#map">Explore on map →</a> · <a href="#compare">Compare with another neighbourhood →</a>${guide(name)}<div id="reviews">Loading reviews…</div>`
+  detail.innerHTML=`<a href="./">← Home</a><p>${directory[name]||'Toronto'} · Ontario</p><h1>${name}</h1><a id="local" href="#map">Explore on map →</a> · <a href="#compare">Compare with another neighbourhood →</a>${guide(name)}<div id="reviews">Loading local perspectives…</div>`
   try{
     safetyData().then(data=>{
      if(id!==version||!population(data,name))return
@@ -191,15 +177,13 @@ async function route(){
     $('#local').onclick=()=>pending=name
     const rows=await reviews(name)
     if(id!==version)return
-    const avg=i=>average(rows,i)
     $('#reviews').innerHTML=`
-    ${rows.length?note+`<div class="grid">${metrics.map((m,i)=>`<div>${m}<strong>★ ${avg(i)} / 5</strong></div>`).join('')}</div>`:''}
-    <div class="row"><h2>1 editorial review${rows.length?' · '+rows.length+' resident review'+(rows.length===1?'':'s'):''}</h2><button id="write">Write a review</button></div>
-    ${rows.length?'':'<p>Live here? Add your experience and rate the neighbourhood.</p>'}`
+    <div class="row"><h2>Local perspectives</h2><button id="write">Share a perspective</button></div>
+    ${rows.length?'':'<p>What would you tell someone moving here?</p>'}`
     $('#write').onclick=openPortal
     for(const row of rows){
       const article=document.createElement('article')
-      article.innerHTML=`<b>★ ${row.scores[0]} / 5</b> · ${row.posted.slice(0,10)}<p></p>`
+      article.innerHTML=`${row.posted.slice(0,10)}<p></p>`
       article.querySelector('p').textContent=row.comment
       article.prepend((row.author||'Anonymous')+' · ')
       const report=document.createElement('button')
@@ -208,7 +192,7 @@ async function route(){
       article.append(report)
       $('#reviews').append(article)
     }
-  }catch{if(id===version)$('#reviews').innerHTML='<p>Reviews are unavailable here. <a href="'+portal+link(name)+'">Open the review portal →</a></p>'}
+  }catch{if(id===version)$('#reviews').innerHTML='<p>Local perspectives are unavailable here. <a href="'+portal+link(name)+'">Open the community portal →</a></p>'}
 }
 window.onhashchange=route
 route()
